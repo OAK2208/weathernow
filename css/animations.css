@@ -1,0 +1,191 @@
+/* ==========================================================
+   animations.css — Transitions, Hover Effects & Keyframes
+   WeatherNow — Phase 2 (Responsive & UI Quality)
+   ==========================================================
+   All transition and interaction styles live here.
+   Base/static styles remain in style.css.
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. Page Load — Subtle Fade-in
+   ---------------------------------------------------------- */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.app__header,
+.search,
+.weather-card,
+.app__footer {
+  animation: fade-in 0.3s ease-out both;
+}
+
+.search       { animation-delay: 0.05s; }
+.weather-card { animation-delay: 0.1s; }
+.app__footer  { animation-delay: 0.15s; }
+
+
+/* ----------------------------------------------------------
+   2. Search — Focus & Hover Transitions
+   ---------------------------------------------------------- */
+.search__wrapper {
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.search__wrapper:focus-within {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px var(--clr-primary-ring);
+}
+
+.search__wrapper:hover {
+  border-color: #D1D5DB;
+}
+
+/* Focus-within takes priority over hover */
+.search__wrapper:focus-within:hover {
+  border-color: var(--clr-primary);
+}
+
+.search__btn {
+  transition: background 0.2s ease,
+              transform 0.15s ease;
+}
+
+.search__btn:hover {
+  background: var(--clr-primary-hover);
+}
+
+.search__btn:active {
+  transform: scale(0.95);
+}
+
+
+/* ----------------------------------------------------------
+   3. Weather Card — Hover Shadow
+   ---------------------------------------------------------- */
+.weather-card {
+  transition: box-shadow 0.25s ease;
+}
+
+.weather-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+
+/* ----------------------------------------------------------
+   3b. Theme Transitions — Smooth Background & Color Changes
+   ----------------------------------------------------------
+   Animate CSS custom property-driven styles when a theme
+   class is applied/removed on <body>. Duration: 0.6s.
+   Covers: background gradient, card bg, text, borders, shadows.
+   ---------------------------------------------------------- */
+body {
+  transition: background 0.6s ease;
+}
+
+.weather-card,
+.search__wrapper {
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              box-shadow 0.6s ease,
+              color 0.6s ease;
+}
+
+.detail {
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              color 0.6s ease;
+}
+
+.app__title,
+.weather-card__city,
+.weather-card__temp,
+.weather-card__desc,
+.detail__value,
+.detail__label,
+.detail__icon,
+.app__footer-text {
+  transition: color 0.6s ease;
+}
+
+.search__btn {
+  transition: background 0.6s ease,
+              transform 0.15s ease;
+}
+
+/* ----------------------------------------------------------
+   4. Detail Tiles — Hover Background
+   ---------------------------------------------------------- */
+.detail {
+  transition: background 0.2s ease;
+}
+
+.detail:hover {
+  background: var(--clr-detail-hover);
+}
+
+
+/* ----------------------------------------------------------
+   5. Error Message — Fade In / Slide Down
+   ----------------------------------------------------------
+   Subtle entry animation when an error appears.
+   Uses opacity + translateY for a smooth reveal.
+   ---------------------------------------------------------- */
+@keyframes error-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.error-message.active {
+  animation: error-fade-in 0.25s ease-out both;
+}
+
+
+/* ----------------------------------------------------------
+   6. Weather Content — Reveal After Loading
+   ----------------------------------------------------------
+   When weather data loads, the content fades in smoothly
+   instead of snapping into view.
+   ---------------------------------------------------------- */
+@keyframes content-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.weather-card__icon,
+.weather-card__city,
+.weather-card__temp,
+.weather-card__desc,
+.weather-card__divider,
+.weather-card__details {
+  /* Applied when content is shown after loading */
+  animation: content-reveal 0.3s ease-out both;
+}
+
+
+/* ----------------------------------------------------------
+   7. Reduced Motion — Accessibility
+   ---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

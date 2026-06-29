@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A modern, elegant weather application providing real-time weather data for any city worldwide." />
+  <meta name="theme-color" content="#F5F7FA" />
+
+  <title>WeatherNow — Live Weather at a Glance</title>
+
+  <!-- ========== Favicon ========== -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+
+  <!-- ========== Google Fonts — Inter ========== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- ========== Stylesheets ========== -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+
+<body>
+  <!-- ===================================================
+       Main Application Container
+  ==================================================== -->
+  <main class="app" id="app">
+
+    <!-- ========== App Header / Title ========== -->
+    <header class="app__header">
+      <h1 class="app__title">
+        <span class="app__title-icon" aria-hidden="true">
+          <!-- Inline SVG — small sun/cloud icon -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </span>
+        WeatherNow
+      </h1>
+    </header>
+
+    <!-- ========== Search Section ========== -->
+    <section class="search" aria-label="Search for a city">
+      <div class="search__wrapper">
+        <input
+          type="text"
+          id="searchInput"
+          class="search__input"
+          placeholder="Search city…"
+          autocomplete="off"
+          aria-label="Enter city name"
+        />
+        <button
+          type="button"
+          id="searchBtn"
+          class="search__btn"
+          aria-label="Search weather"
+        >
+          <!-- Search Icon SVG -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== Error Message Component ========== -->
+    <div class="error-message" id="errorMessage" role="alert" aria-live="polite">
+      <!-- Warning icon (SVG) -->
+      <svg class="error-message__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <!-- Error text (updated dynamically by ui.js) -->
+      <span class="error-message__text" id="errorText"></span>
+    </div>
+
+    <!-- ========== Weather Card ========== -->
+    <section class="weather-card" id="weatherCard" aria-label="Weather information">
+
+      <!-- Loading Spinner (CSS-only circular spinner, inside card) -->
+      <div class="weather-card__loader" id="weatherLoader" aria-label="Loading weather data" aria-hidden="true">
+        <div class="spinner" role="status">
+          <span class="sr-only">Loading…</span>
+        </div>
+      </div>
+
+      <!-- Weather Icon -->
+      <div class="weather-card__icon" id="weatherIcon">
+        <!-- Placeholder cloud/sun SVG icon -->
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          <path d="M22 10a2 2 0 0 0-2-2h-.6"/>
+        </svg>
+      </div>
+
+      <!-- City Name -->
+      <h2 class="weather-card__city" id="cityName">City Name</h2>
+
+      <!-- Temperature -->
+      <p class="weather-card__temp" id="temperature">25°C</p>
+
+      <!-- Weather Description -->
+      <p class="weather-card__desc" id="weatherDesc">Clear Sky</p>
+
+      <!-- Divider -->
+      <hr class="weather-card__divider" />
+
+      <!-- Detail Stats Grid -->
+      <div class="weather-card__details" id="weatherDetails">
+
+        <!-- Feels Like -->
+        <div class="detail" id="feelsLike">
+          <div class="detail__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0Z"/>
+            </svg>
+          </div>
+          <p class="detail__value" id="feelsLikeValue">22°C</p>
+          <p class="detail__label">Feels Like</p>
+        </div>
+
+        <!-- Humidity -->
+        <div class="detail" id="humidity">
+          <div class="detail__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <p class="detail__value" id="humidityValue">60%</p>
+          <p class="detail__label">Humidity</p>
+        </div>
+
+        <!-- Wind Speed -->
+        <div class="detail" id="windSpeed">
+          <div class="detail__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+              <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+              <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+            </svg>
+          </div>
+          <p class="detail__value" id="windSpeedValue">5.4 m/s</p>
+          <p class="detail__label">Wind Speed</p>
+        </div>
+
+        <!-- Pressure -->
+        <div class="detail" id="pressure">
+          <div class="detail__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="12" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <p class="detail__value" id="pressureValue">1013 hPa</p>
+          <p class="detail__label">Pressure</p>
+        </div>
+
+      </div>
+      <!-- /.weather-card__details -->
+
+    </section>
+    <!-- /.weather-card -->
+
+    <!-- ========== Footer ========== -->
+    <footer class="app__footer">
+      <p class="app__footer-text">WeatherNow · Reliable forecasts</p>
+    </footer>
+
+  </main>
+  <!-- /#app -->
+
+  <!-- ========== JavaScript Modules (Phase 4 — Error Handling & Loading) ========== -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

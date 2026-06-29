@@ -1,0 +1,801 @@
+/* ==========================================================
+   style.css — Core Design System & Base Component Styles
+   WeatherNow — Phase 5 (Dynamic Weather Backgrounds)
+   ==========================================================
+   This file contains base design tokens and static styles,
+   plus dynamic weather theme overrides (section 16+).
+   - Transitions/animations → animations.css
+   - Responsive overrides   → responsive.css
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   1. CSS Custom Properties (Design Tokens)
+   ---------------------------------------------------------- */
+:root {
+  /* — Colours — */
+  --clr-bg:             #F5F7FA;
+  --clr-card:           #FFFFFF;
+  --clr-primary:        #2563EB;
+  --clr-primary-hover:  #1D4ED8;
+  --clr-primary-ring:   rgba(37, 99, 235, 0.1);
+  --clr-text:           #1F2937;
+  --clr-text-secondary: #6B7280;
+  --clr-border:         #E5E7EB;
+  --clr-input-bg:       #F9FAFB;
+  --clr-detail-bg:      #F9FAFB;
+  --clr-detail-hover:   #F3F4F6;
+  --clr-icon:           #9CA3AF;
+
+  /* — Dynamic Background Gradient (overridden by themes) — */
+  --bg-start:           #F5F7FA;
+  --bg-end:             #E8ECF1;
+
+  /* — Typography — */
+  --ff:                 'Inter', system-ui, -apple-system, sans-serif;
+  --fs-xs:              0.75rem;     /* 12px */
+  --fs-sm:              0.8125rem;   /* 13px */
+  --fs-base:            0.875rem;    /* 14px */
+  --fs-md:              1rem;        /* 16px */
+  --fs-lg:              1.25rem;     /* 20px */
+  --fs-xl:              2.75rem;     /* 44px */
+
+  --fw-regular:         400;
+  --fw-medium:          500;
+  --fw-semibold:        600;
+  --fw-bold:            700;
+
+  /* — Spacing — */
+  --space-4:            4px;
+  --space-8:            8px;
+  --space-12:           12px;
+  --space-16:           16px;
+  --space-20:           20px;
+  --space-24:           24px;
+  --space-32:           32px;
+
+  /* — Border Radius — */
+  --radius:             10px;
+  --radius-lg:          12px;
+  --radius-full:        9999px;
+
+  /* — Shadows — */
+  --shadow-card:        0 1px 3px rgba(0, 0, 0, 0.06),
+                        0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover:  0 4px 12px rgba(0, 0, 0, 0.08);
+
+  /* — Layout — */
+  --card-max-width:     420px;
+}
+
+
+/* ----------------------------------------------------------
+   2. Reset & Base
+   ---------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--ff);
+  font-weight: var(--fw-regular);
+  color: var(--clr-text);
+  line-height: 1.5;
+  /* Dynamic gradient background — overridden by theme classes */
+  background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+  min-height: 100vh;
+  overflow-x: hidden;           /* Prevent horizontal scroll */
+
+  /* Centre the card */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-24);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: none;
+  outline: none;
+  background: none;
+  min-width: 0;                 /* Prevent flex overflow on small screens */
+}
+
+hr {
+  border: none;
+}
+
+
+/* ----------------------------------------------------------
+   3. Focus Styles (Accessibility)
+   ----------------------------------------------------------
+   Two-layer approach:
+   - :focus-visible for keyboard users (modern browsers)
+   - .search__btn:focus for older browser fallback
+   ---------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 2px;
+}
+
+/* Ensure the search button shows a clear ring on keyboard focus */
+.search__btn:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 3px;
+  background: var(--clr-primary-hover);
+}
+
+/* Input inside wrapper — suppress default outline, wrapper handles it */
+.search__input:focus-visible {
+  outline: none;
+}
+
+
+/* ----------------------------------------------------------
+   4. App Container
+   ---------------------------------------------------------- */
+.app {
+  width: 100%;
+  max-width: var(--card-max-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-20);
+}
+
+
+/* ----------------------------------------------------------
+   5. App Header
+   ---------------------------------------------------------- */
+.app__header {
+  text-align: center;
+  width: 100%;
+}
+
+.app__title {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.app__title-icon {
+  display: inline-flex;
+  color: var(--clr-primary);
+  flex-shrink: 0;
+}
+
+
+/* ----------------------------------------------------------
+   6. Search
+   ---------------------------------------------------------- */
+.search {
+  width: 100%;
+}
+
+.search__wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+}
+
+.search__input {
+  flex: 1;
+  min-width: 0;                 /* Prevents text from pushing button off-screen */
+  font-size: var(--fs-base);
+  color: var(--clr-text);
+  padding: var(--space-8) 0;
+  background: transparent;
+}
+
+.search__input::placeholder {
+  color: var(--clr-icon);
+}
+
+.search__btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--clr-primary);
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* ----------------------------------------------------------
+   7. Weather Card
+   ---------------------------------------------------------- */
+.weather-card {
+  width: 100%;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-32) var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* --- Weather Icon --- */
+.weather-card__icon {
+  color: var(--clr-icon);
+  margin-bottom: var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Make SVG icons fluid — they scale down with the container */
+.weather-card__icon svg {
+  width: 72px;
+  height: 72px;
+}
+
+/* --- City Name --- */
+.weather-card__city {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-secondary);
+  text-align: center;
+}
+
+/* --- Temperature --- */
+.weather-card__temp {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+/* --- Description --- */
+.weather-card__desc {
+  font-size: var(--fs-base);
+  color: var(--clr-text-secondary);
+  text-transform: capitalize;
+  text-align: center;
+}
+
+/* --- Divider --- */
+.weather-card__divider {
+  width: 100%;
+  height: 1px;
+  background: var(--clr-border);
+  margin: var(--space-16) 0;
+}
+
+
+/* ----------------------------------------------------------
+   8. Detail Stats Grid
+   ---------------------------------------------------------- */
+.weather-card__details {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-12);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-12);
+  background: var(--clr-detail-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+}
+
+.detail__icon {
+  color: var(--clr-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.detail__value {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  white-space: nowrap;          /* Keep values like "1013 hPa" on one line */
+}
+
+.detail__label {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+
+/* ----------------------------------------------------------
+   9. Footer
+   ---------------------------------------------------------- */
+.app__footer {
+  text-align: center;
+  width: 100%;
+}
+
+.app__footer-text {
+  font-size: var(--fs-xs);
+  color: var(--clr-icon);
+}
+
+
+/* ----------------------------------------------------------
+   10. Error Message Component
+   ----------------------------------------------------------
+   A reusable error banner with icon + text.
+   Hidden by default, shown with .active class.
+   Uses aria-live="polite" in HTML for screen readers.
+   ---------------------------------------------------------- */
+.error-message {
+  display: none;                /* Hidden by default */
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  color: #DC2626;              /* Red — clearly signals an error */
+  background: #FEF2F2;         /* Soft red background */
+  border: 1px solid #FECACA;
+  border-radius: var(--radius);
+  padding: var(--space-12) var(--space-16);
+}
+
+/* When active, show as flex (aligns icon + text horizontally) */
+.error-message.active {
+  display: flex;
+}
+
+/* Warning icon — fixed size, prevent shrinking */
+.error-message__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: #DC2626;
+}
+
+/* Error text — fills remaining space */
+.error-message__text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+
+/* ----------------------------------------------------------
+   11. Weather Card — Loading Overlay
+   ----------------------------------------------------------
+   A full-card overlay containing the circular spinner.
+   Sits inside .weather-card, covers all content.
+   ---------------------------------------------------------- */
+.weather-card__loader {
+  display: none;                /* Hidden by default */
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-32) 0;
+  width: 100%;
+}
+
+/* When active, show as flex */
+.weather-card__loader.active {
+  display: flex;
+}
+
+
+/* ----------------------------------------------------------
+   12. Circular CSS Spinner
+   ----------------------------------------------------------
+   Pure CSS, no images or JS. Lightweight and responsive.
+   - 36px ring with 3px border
+   - Smooth 0.7s rotation
+   - Uses primary colour for the visible arc
+   ---------------------------------------------------------- */
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--clr-border);       /* Light grey ring */
+  border-top-color: var(--clr-primary);       /* Primary colour arc */
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ----------------------------------------------------------
+   13. Search Button — Disabled State
+   ----------------------------------------------------------
+   Visual feedback when the search is locked during loading.
+   ---------------------------------------------------------- */
+.search__btn--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;        /* Prevent clicks entirely */
+}
+
+
+/* ----------------------------------------------------------
+   14. Utility — Hidden
+   ---------------------------------------------------------- */
+.hidden {
+  display: none !important;
+}
+
+
+/* ----------------------------------------------------------
+   15. Utility — Screen Reader Only
+   ----------------------------------------------------------
+   Visually hidden but accessible to assistive tech.
+   Used for the spinner's "Loading…" text.
+   ---------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ==========================================================
+   16–23. DYNAMIC WEATHER THEMES
+   ==========================================================
+   Each theme overrides CSS custom properties to change:
+   - Background gradient (--bg-start, --bg-end)
+   - Card appearance (--clr-card, --shadow-card)
+   - Text colours (--clr-text, --clr-text-secondary)
+   - UI element colours (--clr-border, --clr-detail-bg, etc.)
+   - Primary accent (--clr-primary, --clr-primary-hover)
+
+   Themes are applied as classes on <body> by updateTheme()
+   in ui.js. Every theme has a DAY and NIGHT variant.
+
+   Contrast ratios have been checked against WCAG AA.
+   ========================================================== */
+
+
+/* ----------------------------------------------------------
+   16. CLEAR / SUNNY
+   ---------------------------------------------------------- */
+
+/* Clear — Day: Warm bright blue sky */
+.theme-clear-day {
+  --bg-start:           #56CCF2;
+  --bg-end:             #2F80ED;
+  --clr-card:           rgba(255, 255, 255, 0.92);
+  --clr-text:           #1A202C;
+  --clr-text-secondary: #4A5568;
+  --clr-border:         rgba(255, 255, 255, 0.5);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.5);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.7);
+  --clr-icon:           #63B3ED;
+  --clr-primary:        #2B6CB0;
+  --clr-primary-hover:  #2C5282;
+  --shadow-card:        0 4px 20px rgba(47, 128, 237, 0.15);
+  --shadow-card-hover:  0 8px 30px rgba(47, 128, 237, 0.25);
+}
+
+/* Clear — Night: Deep navy sky */
+.theme-clear-night {
+  --bg-start:           #0F2027;
+  --bg-end:             #203A43;
+  --clr-card:           rgba(30, 41, 59, 0.92);
+  --clr-text:           #E2E8F0;
+  --clr-text-secondary: #A0AEC0;
+  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.06);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #63B3ED;
+  --clr-primary:        #63B3ED;
+  --clr-primary-hover:  #4299E1;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ----------------------------------------------------------
+   17. CLOUDS
+   ---------------------------------------------------------- */
+
+/* Clouds — Day: Soft gray-blue overcast */
+.theme-clouds-day {
+  --bg-start:           #BDC3C7;
+  --bg-end:             #8E9EAB;
+  --clr-card:           rgba(255, 255, 255, 0.9);
+  --clr-text:           #2D3748;
+  --clr-text-secondary: #4A5568;
+  --clr-border:         rgba(255, 255, 255, 0.5);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.45);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.6);
+  --clr-icon:           #718096;
+  --clr-primary:        #4A5568;
+  --clr-primary-hover:  #2D3748;
+  --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover:  0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Clouds — Night: Dark gray overcast */
+.theme-clouds-night {
+  --bg-start:           #1A202C;
+  --bg-end:             #2D3748;
+  --clr-card:           rgba(45, 55, 72, 0.9);
+  --clr-text:           #E2E8F0;
+  --clr-text-secondary: #A0AEC0;
+  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.06);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #718096;
+  --clr-primary:        #A0AEC0;
+  --clr-primary-hover:  #718096;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ----------------------------------------------------------
+   18. RAIN / DRIZZLE
+   ---------------------------------------------------------- */
+
+/* Rain — Day: Cool blue-gray */
+.theme-rain-day {
+  --bg-start:           #667DB6;
+  --bg-end:             #0082C8;
+  --clr-card:           rgba(255, 255, 255, 0.88);
+  --clr-text:           #1A202C;
+  --clr-text-secondary: #4A5568;
+  --clr-border:         rgba(255, 255, 255, 0.4);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.4);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.55);
+  --clr-icon:           #4299E1;
+  --clr-primary:        #2B6CB0;
+  --clr-primary-hover:  #2C5282;
+  --shadow-card:        0 4px 20px rgba(0, 130, 200, 0.15);
+  --shadow-card-hover:  0 8px 30px rgba(0, 130, 200, 0.25);
+}
+
+/* Rain — Night: Deep blue */
+.theme-rain-night {
+  --bg-start:           #0C1445;
+  --bg-end:             #1A365D;
+  --clr-card:           rgba(26, 32, 44, 0.92);
+  --clr-text:           #E2E8F0;
+  --clr-text-secondary: #A0AEC0;
+  --clr-border:         rgba(255, 255, 255, 0.08);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.05);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #63B3ED;
+  --clr-primary:        #63B3ED;
+  --clr-primary-hover:  #4299E1;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+
+/* ----------------------------------------------------------
+   19. THUNDERSTORM / SQUALL / TORNADO
+   ---------------------------------------------------------- */
+
+/* Thunderstorm — Day: Dark dramatic purple-gray */
+.theme-thunderstorm-day {
+  --bg-start:           #373B44;
+  --bg-end:             #4286F4;
+  --clr-card:           rgba(255, 255, 255, 0.88);
+  --clr-text:           #1A202C;
+  --clr-text-secondary: #4A5568;
+  --clr-border:         rgba(255, 255, 255, 0.35);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.35);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.5);
+  --clr-icon:           #805AD5;
+  --clr-primary:        #5A67D8;
+  --clr-primary-hover:  #4C51BF;
+  --shadow-card:        0 4px 20px rgba(66, 134, 244, 0.2);
+  --shadow-card-hover:  0 8px 30px rgba(66, 134, 244, 0.3);
+}
+
+/* Thunderstorm — Night: Very dark stormy */
+.theme-thunderstorm-night {
+  --bg-start:           #0D0D2B;
+  --bg-end:             #1A1A3E;
+  --clr-card:           rgba(26, 26, 62, 0.92);
+  --clr-text:           #E2E8F0;
+  --clr-text-secondary: #A0AEC0;
+  --clr-border:         rgba(255, 255, 255, 0.08);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.05);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #B794F4;
+  --clr-primary:        #B794F4;
+  --clr-primary-hover:  #9F7AEA;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+
+/* ----------------------------------------------------------
+   20. SNOW
+   ---------------------------------------------------------- */
+
+/* Snow — Day: Bright icy white-blue */
+.theme-snow-day {
+  --bg-start:           #E0EAFC;
+  --bg-end:             #CFDEF3;
+  --clr-card:           rgba(255, 255, 255, 0.95);
+  --clr-text:           #2D3748;
+  --clr-text-secondary: #4A5568;
+  --clr-border:         rgba(203, 213, 224, 0.6);
+  --clr-detail-bg:      rgba(237, 242, 247, 0.8);
+  --clr-detail-hover:   rgba(226, 232, 240, 0.9);
+  --clr-icon:           #90CDF4;
+  --clr-primary:        #4299E1;
+  --clr-primary-hover:  #3182CE;
+  --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover:  0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* Snow — Night: Dark cool blue */
+.theme-snow-night {
+  --bg-start:           #1A202C;
+  --bg-end:             #2A4365;
+  --clr-card:           rgba(45, 55, 72, 0.9);
+  --clr-text:           #EDF2F7;
+  --clr-text-secondary: #CBD5E0;
+  --clr-border:         rgba(255, 255, 255, 0.12);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.06);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #90CDF4;
+  --clr-primary:        #90CDF4;
+  --clr-primary-hover:  #63B3ED;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ----------------------------------------------------------
+   21. MIST / FOG / HAZE / SMOKE
+   ---------------------------------------------------------- */
+
+/* Mist — Day: Soft warm gray */
+.theme-mist-day {
+  --bg-start:           #D7D2CC;
+  --bg-end:             #B6B2A2;
+  --clr-card:           rgba(255, 255, 255, 0.85);
+  --clr-text:           #2D3748;
+  --clr-text-secondary: #4A5568;
+  --clr-border:         rgba(255, 255, 255, 0.5);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.45);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.6);
+  --clr-icon:           #A0AEC0;
+  --clr-primary:        #718096;
+  --clr-primary-hover:  #4A5568;
+  --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover:  0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Mist — Night: Dark muted */
+.theme-mist-night {
+  --bg-start:           #232526;
+  --bg-end:             #414345;
+  --clr-card:           rgba(45, 55, 72, 0.88);
+  --clr-text:           #E2E8F0;
+  --clr-text-secondary: #A0AEC0;
+  --clr-border:         rgba(255, 255, 255, 0.08);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.05);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #718096;
+  --clr-primary:        #A0AEC0;
+  --clr-primary-hover:  #718096;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ----------------------------------------------------------
+   22. DUST / SAND / ASH
+   ---------------------------------------------------------- */
+
+/* Dust — Day: Warm amber desert */
+.theme-dust-day {
+  --bg-start:           #C6A94A;
+  --bg-end:             #D4A26A;
+  --clr-card:           rgba(255, 255, 255, 0.88);
+  --clr-text:           #2D2006;
+  --clr-text-secondary: #5C4813;
+  --clr-border:         rgba(255, 255, 255, 0.4);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.4);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.55);
+  --clr-icon:           #B7791F;
+  --clr-primary:        #975A16;
+  --clr-primary-hover:  #744210;
+  --shadow-card:        0 4px 16px rgba(180, 130, 50, 0.15);
+  --shadow-card-hover:  0 8px 24px rgba(180, 130, 50, 0.25);
+}
+
+/* Dust — Night: Dark warm brown */
+.theme-dust-night {
+  --bg-start:           #1A1306;
+  --bg-end:             #3C2A10;
+  --clr-card:           rgba(60, 42, 16, 0.9);
+  --clr-text:           #FEFCBF;
+  --clr-text-secondary: #D69E2E;
+  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.06);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #D69E2E;
+  --clr-primary:        #ECC94B;
+  --clr-primary-hover:  #D69E2E;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+
+/* ----------------------------------------------------------
+   23. DEFAULT (Unknown Conditions)
+   ---------------------------------------------------------- */
+
+/* Default — Day: Neutral light */
+.theme-default-day {
+  --bg-start:           #F5F7FA;
+  --bg-end:             #E8ECF1;
+  --clr-card:           #FFFFFF;
+  --clr-text:           #1F2937;
+  --clr-text-secondary: #6B7280;
+  --clr-border:         #E5E7EB;
+  --clr-detail-bg:      #F9FAFB;
+  --clr-detail-hover:   #F3F4F6;
+  --clr-icon:           #9CA3AF;
+  --clr-primary:        #2563EB;
+  --clr-primary-hover:  #1D4ED8;
+  --shadow-card:        0 1px 3px rgba(0, 0, 0, 0.06),
+                        0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover:  0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Default — Night: Neutral dark */
+.theme-default-night {
+  --bg-start:           #111827;
+  --bg-end:             #1F2937;
+  --clr-card:           rgba(31, 41, 55, 0.9);
+  --clr-text:           #F3F4F6;
+  --clr-text-secondary: #9CA3AF;
+  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.05);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.1);
+  --clr-icon:           #6B7280;
+  --clr-primary:        #60A5FA;
+  --clr-primary-hover:  #3B82F6;
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+}
