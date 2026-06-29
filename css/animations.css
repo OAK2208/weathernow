@@ -1,6 +1,6 @@
 /* ==========================================================
    animations.css — Transitions, Hover Effects & Keyframes
-   WeatherNow — Phase 2 (Responsive & UI Quality)
+   WeatherNow — Premium UI Polish
    ==========================================================
    All transition and interaction styles live here.
    Base/static styles remain in style.css.
@@ -10,37 +10,47 @@
    1. Page Load — Subtle Fade-in
    ---------------------------------------------------------- */
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 .app__header,
 .search,
 .weather-card,
+.aqi,
+.api-status,
 .app__footer {
-  animation: fade-in 0.3s ease-out both;
+  animation: fade-in 0.4s ease-out both;
 }
 
-.search       { animation-delay: 0.05s; }
-.weather-card { animation-delay: 0.1s; }
-.app__footer  { animation-delay: 0.15s; }
+.search         { animation-delay: 0.06s; }
+.location-btn   { animation: fade-in 0.4s ease-out 0.09s both; }
+.history        { animation: fade-in 0.4s ease-out 0.12s both; }
+.weather-card   { animation-delay: 0.15s; }
+.aqi            { animation-delay: 0.18s; }
+.forecast       { animation: fade-in 0.4s ease-out 0.22s both; }
+.api-status     { animation-delay: 0.25s; }
+.app__footer    { animation-delay: 0.28s; }
 
 
 /* ----------------------------------------------------------
    2. Search — Focus & Hover Transitions
    ---------------------------------------------------------- */
 .search__wrapper {
-  transition: border-color 0.2s ease,
-              box-shadow 0.2s ease;
+  transition: border-color 0.22s ease,
+              box-shadow 0.22s ease,
+              background 0.6s ease;
 }
 
 .search__wrapper:focus-within {
   border-color: var(--clr-primary);
-  box-shadow: 0 0 0 3px var(--clr-primary-ring);
+  box-shadow: 0 0 0 4px var(--clr-primary-ring),
+              var(--shadow-card);
 }
 
 .search__wrapper:hover {
-  border-color: #D1D5DB;
+  border-color: rgba(148, 163, 184, 0.35);
+  box-shadow: var(--shadow-card);
 }
 
 /* Focus-within takes priority over hover */
@@ -49,16 +59,18 @@
 }
 
 .search__btn {
-  transition: background 0.2s ease,
-              transform 0.15s ease;
+  transition: background 0.22s ease,
+              transform 0.22s ease,
+              box-shadow 0.22s ease;
 }
 
 .search__btn:hover {
   background: var(--clr-primary-hover);
+  transform: scale(1.03);
 }
 
 .search__btn:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 
@@ -66,7 +78,9 @@
    3. Weather Card — Hover Shadow
    ---------------------------------------------------------- */
 .weather-card {
-  transition: box-shadow 0.25s ease;
+  transition: box-shadow 0.22s ease,
+              background 0.6s ease,
+              border-color 0.6s ease;
 }
 
 .weather-card:hover {
@@ -91,20 +105,26 @@ body {
 .history__item,
 .unit-toggle,
 .forecast__card,
-.forecast__skeleton {
+.forecast__skeleton,
+.api-status,
+.aqi__card,
+.aqi__pollutant-chip {
   transition: background 0.6s ease,
               border-color 0.6s ease,
-              box-shadow 0.6s ease,
-              color 0.6s ease;
+              box-shadow 0.22s ease,
+              color 0.6s ease,
+              transform 0.22s ease;
 }
 
 .detail {
   transition: background 0.6s ease,
               border-color 0.6s ease,
-              color 0.6s ease;
+              color 0.6s ease,
+              transform 0.22s ease;
 }
 
 .app__title,
+.app__subtitle,
 .weather-card__city,
 .weather-card__temp,
 .weather-card__desc,
@@ -124,19 +144,21 @@ body {
 }
 
 .search__btn {
-  transition: background 0.6s ease,
-              transform 0.15s ease;
+  transition: background 0.22s ease,
+              transform 0.22s ease;
 }
 
 /* ----------------------------------------------------------
-   4. Detail Tiles — Hover Background
+   4. Detail Tiles — Hover Effect
    ---------------------------------------------------------- */
 .detail {
-  transition: background 0.2s ease;
+  transition: background 0.22s ease,
+              transform 0.22s ease;
 }
 
 .detail:hover {
   background: var(--clr-detail-hover);
+  transform: translateY(-2px);
 }
 
 
@@ -171,7 +193,7 @@ body {
 @keyframes content-reveal {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -186,12 +208,23 @@ body {
 .weather-card__divider,
 .weather-card__details {
   /* Applied when content is shown after loading */
-  animation: content-reveal 0.3s ease-out both;
+  animation: content-reveal 0.35s ease-out both;
 }
 
 
 /* ----------------------------------------------------------
-   7. Reduced Motion — Accessibility
+   7. Forecast Card Hover
+   ---------------------------------------------------------- */
+.forecast__card {
+  transition: transform 0.22s ease,
+              box-shadow 0.22s ease,
+              background 0.6s ease,
+              border-color 0.6s ease;
+}
+
+
+/* ----------------------------------------------------------
+   8. Reduced Motion — Accessibility
    ---------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,

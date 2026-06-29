@@ -173,3 +173,20 @@ async function getForecastByCoordinates(lat, lon) {
   const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${CONFIG.API_KEY}&units=${CONFIG.UNITS}&lang=${CONFIG.LANG}`;
   return fetchWeather(url);
 }
+
+
+/* ----------------------------------------------------------
+   getAirQuality(lat, lon)
+   ----------------------------------------------------------
+   Fetches air quality/pollution data for given coordinates.
+
+   @param  {number} lat — Latitude
+   @param  {number} lon — Longitude
+   @returns {Object}    — Parsed JSON air pollution data
+   @throws {Error}      — Descriptive error on failure
+   ---------------------------------------------------------- */
+async function getAirQuality(lat, lon) {
+  const url = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${CONFIG.API_KEY}`;
+  return fetchWeather(url);
+}
+

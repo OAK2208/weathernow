@@ -1,6 +1,6 @@
 /* ==========================================================
    style.css — Core Design System & Base Component Styles
-   WeatherNow — Phase 5 (Dynamic Weather Backgrounds)
+   WeatherNow — Premium UI Polish
    ==========================================================
    This file contains base design tokens and static styles,
    plus dynamic weather theme overrides (section 16+).
@@ -12,32 +12,40 @@
    1. CSS Custom Properties (Design Tokens)
    ---------------------------------------------------------- */
 :root {
-  /* — Colours — */
-  --clr-bg:             #F5F7FA;
-  --clr-card:           #FFFFFF;
-  --clr-primary:        #2563EB;
-  --clr-primary-hover:  #1D4ED8;
-  --clr-primary-ring:   rgba(37, 99, 235, 0.1);
+  /* — Colours — Premium Palette — */
+  --clr-bg:             #EEF4FF;
+  --clr-card:           rgba(255, 255, 255, 0.55);
+  --clr-primary:        #3B82F6;
+  --clr-primary-hover:  #2563EB;
+  --clr-primary-ring:   rgba(59, 130, 246, 0.15);
+  --clr-accent:         #60A5FA;
   --clr-text:           #1F2937;
   --clr-text-secondary: #6B7280;
-  --clr-border:         #E5E7EB;
-  --clr-input-bg:       #F9FAFB;
-  --clr-detail-bg:      #F9FAFB;
-  --clr-detail-hover:   #F3F4F6;
-  --clr-icon:           #9CA3AF;
+  --clr-border:         rgba(148, 163, 184, 0.18);
+  --clr-input-bg:       rgba(255, 255, 255, 0.55);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.35);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.55);
+  --clr-icon:           #94A3B8;
+  --clr-glass-bg:       rgba(255, 255, 255, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.35);
+  --clr-success:        #10B981;
+  --clr-warning:        #F59E0B;
+  --clr-danger:         #EF4444;
 
   /* — Dynamic Background Gradient (overridden by themes) — */
-  --bg-start:           #F5F7FA;
-  --bg-end:             #E8ECF1;
+  --bg-start:           #EEF4FF;
+  --bg-end:             #DAE5FA;
 
   /* — Typography — */
   --ff:                 'Inter', system-ui, -apple-system, sans-serif;
-  --fs-xs:              0.75rem;     /* 12px */
-  --fs-sm:              0.8125rem;   /* 13px */
-  --fs-base:            0.875rem;    /* 14px */
-  --fs-md:              1rem;        /* 16px */
-  --fs-lg:              1.25rem;     /* 20px */
-  --fs-xl:              2.75rem;     /* 44px */
+  --fs-xs:              0.875rem;     /* 14px (was 12px) */
+  --fs-sm:              0.875rem;     /* 14px (was 13px) */
+  --fs-base:            1rem;         /* 16px (was 14px) */
+  --fs-md:              1.125rem;     /* 18px (was 16px) */
+  --fs-lg:              1.375rem;     /* 22px section headings */
+  --fs-xl:              4.5rem;       /* 72px temperature */
+  --fs-city:            2.125rem;     /* 34px city name */
+  --fs-greeting:        3rem;         /* 48px greeting */
 
   --fw-regular:         400;
   --fw-medium:          500;
@@ -46,25 +54,28 @@
 
   /* — Spacing — */
   --space-4:            4px;
+  --space-6:            6px;
   --space-8:            8px;
   --space-12:           12px;
   --space-16:           16px;
   --space-20:           20px;
   --space-24:           24px;
   --space-32:           32px;
+  --space-40:           40px;
 
   /* — Border Radius — */
-  --radius:             10px;
-  --radius-lg:          12px;
+  --radius:             12px;
+  --radius-lg:          16px;
+  --radius-xl:          28px;
   --radius-full:        9999px;
 
   /* — Shadows — */
-  --shadow-card:        0 1px 3px rgba(0, 0, 0, 0.06),
-                        0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover:  0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-card:        0 2px 16px rgba(30, 41, 59, 0.07);
+  --shadow-card-hover:  0 8px 32px rgba(30, 41, 59, 0.12);
+  --shadow-soft:        0 1px 4px rgba(30, 41, 59, 0.06);
 
   /* — Layout — */
-  --card-max-width:     420px;
+  --card-max-width:     960px;
 }
 
 
@@ -91,15 +102,15 @@ body {
   color: var(--clr-text);
   line-height: 1.5;
   /* Dynamic gradient background — overridden by theme classes */
-  background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+  background: linear-gradient(160deg, var(--bg-start), var(--bg-end));
   min-height: 100vh;
   overflow-x: hidden;           /* Prevent horizontal scroll */
 
   /* Centre the card */
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: var(--space-24);
+  padding: var(--space-40) var(--space-24);
 }
 
 button,
@@ -151,32 +162,49 @@ hr {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-20);
+  gap: var(--space-24);
 }
 
 
 /* ----------------------------------------------------------
-   5. App Header
+   5. App Header — Greeting
    ---------------------------------------------------------- */
 .app__header {
   text-align: center;
   width: 100%;
+  padding-top: var(--space-12);
 }
 
 .app__title {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
+  font-size: var(--fs-greeting);
+  font-weight: var(--fw-bold);
   color: var(--clr-text);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
+  letter-spacing: -0.5px;
+  line-height: 1.15;
 }
 
 .app__title-icon {
   display: inline-flex;
   color: var(--clr-primary);
   flex-shrink: 0;
+}
+
+.app__title-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+/* Subtitle beneath the greeting */
+.app__subtitle {
+  font-size: var(--fs-xs);
+  color: var(--clr-text-secondary);
+  font-weight: var(--fw-regular);
+  margin-top: var(--space-8);
+  letter-spacing: 0.2px;
 }
 
 
@@ -191,10 +219,14 @@ hr {
   display: flex;
   align-items: center;
   width: 100%;
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-full);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16);
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: 18px;
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-20);
+  box-shadow: var(--shadow-soft);
+  min-height: 60px;
 }
 
 .search__input {
@@ -212,9 +244,9 @@ hr {
 
 .search__btn {
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius);
   background: var(--clr-primary);
   color: #fff;
   cursor: pointer;
@@ -233,29 +265,33 @@ hr {
   align-items: center;
   justify-content: center;
   gap: var(--space-8);
-  padding: var(--space-12) var(--space-16);
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-full);
+  padding: var(--space-16) var(--space-20);
+  min-height: 60px;
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: 18px;
   color: var(--clr-primary);
   font-size: var(--fs-base);
   font-weight: var(--fw-medium);
   cursor: pointer;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-soft);
   transition: background 0.6s ease,
               border-color 0.6s ease,
               color 0.6s ease,
-              box-shadow 0.6s ease,
-              transform 0.15s ease;
+              box-shadow 0.22s ease,
+              transform 0.22s ease;
 }
 
 .location-btn:hover {
   background: var(--clr-detail-hover);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
 }
 
 .location-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 /* Disabled state */
@@ -278,7 +314,6 @@ hr {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  margin-top: var(--space-4);
 }
 
 .history__header {
@@ -319,7 +354,7 @@ hr {
 .history__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-12);
   width: 100%;
   min-height: 28px;
   align-items: center;
@@ -329,26 +364,32 @@ hr {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   color: var(--clr-text);
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--clr-glass-border);
   border-radius: var(--radius-full);
-  padding: 6px 14px;
+  padding: 10px 20px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-soft);
   transition: background 0.6s ease,
               border-color 0.6s ease,
               color 0.6s ease,
-              box-shadow 0.6s ease,
-              transform 0.15s ease;
+              box-shadow 0.22s ease,
+              transform 0.22s ease;
 }
 
 .history__item:hover {
   background: var(--clr-detail-hover);
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
 }
 
 .history__item:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .history__item:focus-visible {
@@ -370,31 +411,38 @@ hr {
 
 
 /* ----------------------------------------------------------
-   6d. Temperature Unit Toggle
+   6d. Temperature Unit Toggle — Apple Segmented Control
    ---------------------------------------------------------- */
 .unit-toggle {
   display: flex;
   align-self: flex-end;
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
+  position: relative;
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--clr-glass-border);
   border-radius: var(--radius-full);
-  padding: 2px;
-  box-shadow: var(--shadow-card);
+  padding: 4px;
+  box-shadow: var(--shadow-soft);
+  min-height: 48px;
+  align-items: center;
   transition: background 0.6s ease,
               border-color 0.6s ease,
               box-shadow 0.6s ease;
 }
 
 .unit-toggle__btn {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--clr-text-secondary);
   cursor: pointer;
-  padding: 6px 14px;
+  padding: 10px 22px;
   border-radius: var(--radius-full);
-  transition: background 0.2s ease,
-              color 0.2s ease,
-              box-shadow 0.2s ease;
+  position: relative;
+  z-index: 1;
+  transition: color 0.25s ease,
+              background 0.25s ease,
+              box-shadow 0.25s ease;
 }
 
 .unit-toggle__btn:hover {
@@ -404,7 +452,7 @@ hr {
 .unit-toggle__btn--active {
   background: var(--clr-primary);
   color: #FFFFFF !important;
-  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
 }
 
 .unit-toggle__btn:focus-visible {
@@ -414,19 +462,21 @@ hr {
 
 
 /* ----------------------------------------------------------
-   7. Weather Card
+   7. Weather Card — Hero Glass Card
    ---------------------------------------------------------- */
 .weather-card {
   width: 100%;
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-lg);
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
-  padding: var(--space-32) var(--space-24);
+  padding: var(--space-40);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 
 /* --- Weather Icon --- */
@@ -440,16 +490,24 @@ hr {
 
 /* Make SVG icons fluid — they scale down with the container */
 .weather-card__icon svg {
-  width: 72px;
-  height: 72px;
+  width: 100px;
+  height: 100px;
+}
+
+/* Make API-loaded img icons large */
+.weather-card__icon img {
+  width: 100px;
+  height: 100px;
 }
 
 /* --- City Name --- */
 .weather-card__city {
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  color: var(--clr-text-secondary);
+  font-size: var(--fs-city);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
   text-align: center;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
 }
 
 /* --- Temperature --- */
@@ -457,16 +515,17 @@ hr {
   font-size: var(--fs-xl);
   font-weight: var(--fw-bold);
   color: var(--clr-text);
-  line-height: 1.1;
-  letter-spacing: -1px;
+  line-height: 1;
+  letter-spacing: -2px;
 }
 
 /* --- Description --- */
 .weather-card__desc {
-  font-size: var(--fs-base);
+  font-size: var(--fs-md);
   color: var(--clr-text-secondary);
   text-transform: capitalize;
   text-align: center;
+  font-weight: var(--fw-regular);
 }
 
 /* --- Divider --- */
@@ -474,17 +533,18 @@ hr {
   width: 100%;
   height: 1px;
   background: var(--clr-border);
-  margin: var(--space-16) 0;
+  margin: var(--space-24) 0 var(--space-16);
 }
 
 
 /* ----------------------------------------------------------
-   8. Detail Stats Grid
+   8. Detail Stats Grid — 4 items (Feels Like, Humidity, Wind, Pressure)
+   Now arranged in a single row on desktop, wrapping on smaller screens.
    ---------------------------------------------------------- */
 .weather-card__details {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-12);
 }
 
@@ -492,22 +552,24 @@ hr {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-16) var(--space-12);
+  gap: var(--space-6);
+  padding: var(--space-20) var(--space-12);
   background: var(--clr-detail-bg);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--radius-lg);
 }
 
 .detail__icon {
-  color: var(--clr-text-secondary);
+  color: var(--clr-accent);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .detail__value {
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
   font-weight: var(--fw-semibold);
   color: var(--clr-text);
   white-space: nowrap;          /* Keep values like "1013 hPa" on one line */
@@ -519,6 +581,7 @@ hr {
   color: var(--clr-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  font-size: 0.75rem;
 }
 
 
@@ -528,11 +591,13 @@ hr {
 .app__footer {
   text-align: center;
   width: 100%;
+  padding-top: var(--space-8);
 }
 
 .app__footer-text {
-  font-size: var(--fs-xs);
+  font-size: 0.8125rem;
   color: var(--clr-icon);
+  letter-spacing: 0.2px;
 }
 
 
@@ -546,15 +611,15 @@ hr {
 .error-message {
   display: none;                /* Hidden by default */
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   width: 100%;
-  font-size: var(--fs-base);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
-  color: #DC2626;              /* Red — clearly signals an error */
-  background: #FEF2F2;         /* Soft red background */
-  border: 1px solid #FECACA;
-  border-radius: var(--radius);
-  padding: var(--space-12) var(--space-16);
+  color: var(--clr-danger);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16) var(--space-20);
 }
 
 /* When active, show as flex (aligns icon + text horizontally) */
@@ -567,7 +632,7 @@ hr {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  color: #DC2626;
+  color: var(--clr-danger);
 }
 
 /* Error text — fills remaining space */
@@ -587,7 +652,7 @@ hr {
   display: none;                /* Hidden by default */
   align-items: center;
   justify-content: center;
-  padding: var(--space-32) 0;
+  padding: var(--space-40) 0;
   width: 100%;
 }
 
@@ -601,13 +666,13 @@ hr {
    12. Circular CSS Spinner
    ----------------------------------------------------------
    Pure CSS, no images or JS. Lightweight and responsive.
-   - 36px ring with 3px border
+   - 40px ring with 3px border
    - Smooth 0.7s rotation
    - Uses primary colour for the visible arc
    ---------------------------------------------------------- */
 .spinner {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border: 3px solid var(--clr-border);       /* Light grey ring */
   border-top-color: var(--clr-primary);       /* Primary colour arc */
   border-radius: 50%;
@@ -669,6 +734,7 @@ hr {
    - Text colours (--clr-text, --clr-text-secondary)
    - UI element colours (--clr-border, --clr-detail-bg, etc.)
    - Primary accent (--clr-primary, --clr-primary-hover)
+   - Glass properties (--clr-glass-bg, --clr-glass-border)
 
    Themes are applied as classes on <body> by updateTheme()
    in ui.js. Every theme has a DAY and NIGHT variant.
@@ -685,34 +751,40 @@ hr {
 .theme-clear-day {
   --bg-start:           #56CCF2;
   --bg-end:             #2F80ED;
-  --clr-card:           rgba(255, 255, 255, 0.92);
+  --clr-card:           rgba(255, 255, 255, 0.55);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.45);
+  --clr-glass-border:   rgba(255, 255, 255, 0.35);
   --clr-text:           #1A202C;
   --clr-text-secondary: #4A5568;
-  --clr-border:         rgba(255, 255, 255, 0.5);
-  --clr-detail-bg:      rgba(255, 255, 255, 0.5);
-  --clr-detail-hover:   rgba(255, 255, 255, 0.7);
+  --clr-border:         rgba(255, 255, 255, 0.3);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.3);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.5);
   --clr-icon:           #63B3ED;
+  --clr-accent:         #63B3ED;
   --clr-primary:        #2B6CB0;
   --clr-primary-hover:  #2C5282;
-  --shadow-card:        0 4px 20px rgba(47, 128, 237, 0.15);
-  --shadow-card-hover:  0 8px 30px rgba(47, 128, 237, 0.25);
+  --shadow-card:        0 4px 24px rgba(47, 128, 237, 0.12);
+  --shadow-card-hover:  0 8px 40px rgba(47, 128, 237, 0.2);
 }
 
 /* Clear — Night: Deep navy sky */
 .theme-clear-night {
   --bg-start:           #0F2027;
   --bg-end:             #203A43;
-  --clr-card:           rgba(30, 41, 59, 0.92);
+  --clr-card:           rgba(30, 41, 59, 0.65);
+  --clr-glass-bg:       rgba(30, 41, 59, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.1);
   --clr-text:           #E2E8F0;
   --clr-text-secondary: #A0AEC0;
-  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-border:         rgba(255, 255, 255, 0.08);
   --clr-detail-bg:      rgba(255, 255, 255, 0.06);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #63B3ED;
+  --clr-accent:         #63B3ED;
   --clr-primary:        #63B3ED;
   --clr-primary-hover:  #4299E1;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.35);
 }
 
 
@@ -722,36 +794,42 @@ hr {
 
 /* Clouds — Day: Soft gray-blue overcast */
 .theme-clouds-day {
-  --bg-start:           #BDC3C7;
-  --bg-end:             #8E9EAB;
-  --clr-card:           rgba(255, 255, 255, 0.9);
+  --bg-start:           #C9D6E3;
+  --bg-end:             #9BAEC0;
+  --clr-card:           rgba(255, 255, 255, 0.55);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.45);
+  --clr-glass-border:   rgba(255, 255, 255, 0.35);
   --clr-text:           #2D3748;
   --clr-text-secondary: #4A5568;
-  --clr-border:         rgba(255, 255, 255, 0.5);
-  --clr-detail-bg:      rgba(255, 255, 255, 0.45);
-  --clr-detail-hover:   rgba(255, 255, 255, 0.6);
+  --clr-border:         rgba(255, 255, 255, 0.3);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.3);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.5);
   --clr-icon:           #718096;
+  --clr-accent:         #718096;
   --clr-primary:        #4A5568;
   --clr-primary-hover:  #2D3748;
-  --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-card-hover:  0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover:  0 8px 28px rgba(0, 0, 0, 0.1);
 }
 
 /* Clouds — Night: Dark gray overcast */
 .theme-clouds-night {
   --bg-start:           #1A202C;
   --bg-end:             #2D3748;
-  --clr-card:           rgba(45, 55, 72, 0.9);
+  --clr-card:           rgba(45, 55, 72, 0.65);
+  --clr-glass-bg:       rgba(45, 55, 72, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.08);
   --clr-text:           #E2E8F0;
   --clr-text-secondary: #A0AEC0;
-  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-border:         rgba(255, 255, 255, 0.08);
   --clr-detail-bg:      rgba(255, 255, 255, 0.06);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #718096;
+  --clr-accent:         #718096;
   --clr-primary:        #A0AEC0;
   --clr-primary-hover:  #718096;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.35);
 }
 
 
@@ -761,36 +839,42 @@ hr {
 
 /* Rain — Day: Cool blue-gray */
 .theme-rain-day {
-  --bg-start:           #667DB6;
-  --bg-end:             #0082C8;
-  --clr-card:           rgba(255, 255, 255, 0.88);
+  --bg-start:           #6D8CB5;
+  --bg-end:             #1B7BC0;
+  --clr-card:           rgba(255, 255, 255, 0.52);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.42);
+  --clr-glass-border:   rgba(255, 255, 255, 0.3);
   --clr-text:           #1A202C;
   --clr-text-secondary: #4A5568;
-  --clr-border:         rgba(255, 255, 255, 0.4);
-  --clr-detail-bg:      rgba(255, 255, 255, 0.4);
-  --clr-detail-hover:   rgba(255, 255, 255, 0.55);
+  --clr-border:         rgba(255, 255, 255, 0.25);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.25);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.4);
   --clr-icon:           #4299E1;
+  --clr-accent:         #4299E1;
   --clr-primary:        #2B6CB0;
   --clr-primary-hover:  #2C5282;
-  --shadow-card:        0 4px 20px rgba(0, 130, 200, 0.15);
-  --shadow-card-hover:  0 8px 30px rgba(0, 130, 200, 0.25);
+  --shadow-card:        0 4px 24px rgba(0, 100, 180, 0.12);
+  --shadow-card-hover:  0 8px 40px rgba(0, 100, 180, 0.2);
 }
 
 /* Rain — Night: Deep blue */
 .theme-rain-night {
   --bg-start:           #0C1445;
   --bg-end:             #1A365D;
-  --clr-card:           rgba(26, 32, 44, 0.92);
+  --clr-card:           rgba(26, 32, 44, 0.65);
+  --clr-glass-bg:       rgba(26, 32, 44, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.08);
   --clr-text:           #E2E8F0;
   --clr-text-secondary: #A0AEC0;
-  --clr-border:         rgba(255, 255, 255, 0.08);
+  --clr-border:         rgba(255, 255, 255, 0.06);
   --clr-detail-bg:      rgba(255, 255, 255, 0.05);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #63B3ED;
+  --clr-accent:         #63B3ED;
   --clr-primary:        #63B3ED;
   --clr-primary-hover:  #4299E1;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.35);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.4);
 }
 
 
@@ -800,36 +884,42 @@ hr {
 
 /* Thunderstorm — Day: Dark dramatic purple-gray */
 .theme-thunderstorm-day {
-  --bg-start:           #373B44;
-  --bg-end:             #4286F4;
-  --clr-card:           rgba(255, 255, 255, 0.88);
+  --bg-start:           #3D4155;
+  --bg-end:             #4A7FF7;
+  --clr-card:           rgba(255, 255, 255, 0.52);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.42);
+  --clr-glass-border:   rgba(255, 255, 255, 0.25);
   --clr-text:           #1A202C;
   --clr-text-secondary: #4A5568;
-  --clr-border:         rgba(255, 255, 255, 0.35);
-  --clr-detail-bg:      rgba(255, 255, 255, 0.35);
-  --clr-detail-hover:   rgba(255, 255, 255, 0.5);
+  --clr-border:         rgba(255, 255, 255, 0.2);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.2);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.35);
   --clr-icon:           #805AD5;
+  --clr-accent:         #805AD5;
   --clr-primary:        #5A67D8;
   --clr-primary-hover:  #4C51BF;
-  --shadow-card:        0 4px 20px rgba(66, 134, 244, 0.2);
-  --shadow-card-hover:  0 8px 30px rgba(66, 134, 244, 0.3);
+  --shadow-card:        0 4px 24px rgba(66, 134, 244, 0.15);
+  --shadow-card-hover:  0 8px 40px rgba(66, 134, 244, 0.25);
 }
 
 /* Thunderstorm — Night: Very dark stormy */
 .theme-thunderstorm-night {
   --bg-start:           #0D0D2B;
   --bg-end:             #1A1A3E;
-  --clr-card:           rgba(26, 26, 62, 0.92);
+  --clr-card:           rgba(26, 26, 62, 0.65);
+  --clr-glass-bg:       rgba(26, 26, 62, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.06);
   --clr-text:           #E2E8F0;
   --clr-text-secondary: #A0AEC0;
-  --clr-border:         rgba(255, 255, 255, 0.08);
+  --clr-border:         rgba(255, 255, 255, 0.06);
   --clr-detail-bg:      rgba(255, 255, 255, 0.05);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #B794F4;
+  --clr-accent:         #B794F4;
   --clr-primary:        #B794F4;
   --clr-primary-hover:  #9F7AEA;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.45);
 }
 
 
@@ -841,34 +931,40 @@ hr {
 .theme-snow-day {
   --bg-start:           #E0EAFC;
   --bg-end:             #CFDEF3;
-  --clr-card:           rgba(255, 255, 255, 0.95);
+  --clr-card:           rgba(255, 255, 255, 0.65);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.5);
   --clr-text:           #2D3748;
   --clr-text-secondary: #4A5568;
-  --clr-border:         rgba(203, 213, 224, 0.6);
-  --clr-detail-bg:      rgba(237, 242, 247, 0.8);
-  --clr-detail-hover:   rgba(226, 232, 240, 0.9);
+  --clr-border:         rgba(203, 213, 224, 0.4);
+  --clr-detail-bg:      rgba(237, 242, 247, 0.5);
+  --clr-detail-hover:   rgba(226, 232, 240, 0.7);
   --clr-icon:           #90CDF4;
+  --clr-accent:         #90CDF4;
   --clr-primary:        #4299E1;
   --clr-primary-hover:  #3182CE;
-  --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.06);
-  --shadow-card-hover:  0 8px 24px rgba(0, 0, 0, 0.1);
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.05);
+  --shadow-card-hover:  0 8px 28px rgba(0, 0, 0, 0.08);
 }
 
 /* Snow — Night: Dark cool blue */
 .theme-snow-night {
   --bg-start:           #1A202C;
   --bg-end:             #2A4365;
-  --clr-card:           rgba(45, 55, 72, 0.9);
+  --clr-card:           rgba(45, 55, 72, 0.65);
+  --clr-glass-bg:       rgba(45, 55, 72, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.1);
   --clr-text:           #EDF2F7;
   --clr-text-secondary: #CBD5E0;
-  --clr-border:         rgba(255, 255, 255, 0.12);
+  --clr-border:         rgba(255, 255, 255, 0.1);
   --clr-detail-bg:      rgba(255, 255, 255, 0.06);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #90CDF4;
+  --clr-accent:         #90CDF4;
   --clr-primary:        #90CDF4;
   --clr-primary-hover:  #63B3ED;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.35);
 }
 
 
@@ -880,34 +976,40 @@ hr {
 .theme-mist-day {
   --bg-start:           #D7D2CC;
   --bg-end:             #B6B2A2;
-  --clr-card:           rgba(255, 255, 255, 0.85);
+  --clr-card:           rgba(255, 255, 255, 0.5);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.4);
+  --clr-glass-border:   rgba(255, 255, 255, 0.35);
   --clr-text:           #2D3748;
   --clr-text-secondary: #4A5568;
-  --clr-border:         rgba(255, 255, 255, 0.5);
-  --clr-detail-bg:      rgba(255, 255, 255, 0.45);
-  --clr-detail-hover:   rgba(255, 255, 255, 0.6);
+  --clr-border:         rgba(255, 255, 255, 0.3);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.3);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.5);
   --clr-icon:           #A0AEC0;
+  --clr-accent:         #A0AEC0;
   --clr-primary:        #718096;
   --clr-primary-hover:  #4A5568;
-  --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-card-hover:  0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover:  0 8px 28px rgba(0, 0, 0, 0.1);
 }
 
 /* Mist — Night: Dark muted */
 .theme-mist-night {
   --bg-start:           #232526;
   --bg-end:             #414345;
-  --clr-card:           rgba(45, 55, 72, 0.88);
+  --clr-card:           rgba(45, 55, 72, 0.6);
+  --clr-glass-bg:       rgba(45, 55, 72, 0.5);
+  --clr-glass-border:   rgba(255, 255, 255, 0.06);
   --clr-text:           #E2E8F0;
   --clr-text-secondary: #A0AEC0;
-  --clr-border:         rgba(255, 255, 255, 0.08);
+  --clr-border:         rgba(255, 255, 255, 0.06);
   --clr-detail-bg:      rgba(255, 255, 255, 0.05);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #718096;
+  --clr-accent:         #718096;
   --clr-primary:        #A0AEC0;
   --clr-primary-hover:  #718096;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.35);
 }
 
 
@@ -919,34 +1021,40 @@ hr {
 .theme-dust-day {
   --bg-start:           #C6A94A;
   --bg-end:             #D4A26A;
-  --clr-card:           rgba(255, 255, 255, 0.88);
+  --clr-card:           rgba(255, 255, 255, 0.52);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.42);
+  --clr-glass-border:   rgba(255, 255, 255, 0.3);
   --clr-text:           #2D2006;
   --clr-text-secondary: #5C4813;
-  --clr-border:         rgba(255, 255, 255, 0.4);
-  --clr-detail-bg:      rgba(255, 255, 255, 0.4);
-  --clr-detail-hover:   rgba(255, 255, 255, 0.55);
+  --clr-border:         rgba(255, 255, 255, 0.25);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.25);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.4);
   --clr-icon:           #B7791F;
+  --clr-accent:         #B7791F;
   --clr-primary:        #975A16;
   --clr-primary-hover:  #744210;
-  --shadow-card:        0 4px 16px rgba(180, 130, 50, 0.15);
-  --shadow-card-hover:  0 8px 24px rgba(180, 130, 50, 0.25);
+  --shadow-card:        0 4px 20px rgba(180, 130, 50, 0.1);
+  --shadow-card-hover:  0 8px 28px rgba(180, 130, 50, 0.2);
 }
 
 /* Dust — Night: Dark warm brown */
 .theme-dust-night {
   --bg-start:           #1A1306;
   --bg-end:             #3C2A10;
-  --clr-card:           rgba(60, 42, 16, 0.9);
+  --clr-card:           rgba(60, 42, 16, 0.65);
+  --clr-glass-bg:       rgba(60, 42, 16, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.08);
   --clr-text:           #FEFCBF;
   --clr-text-secondary: #D69E2E;
-  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-border:         rgba(255, 255, 255, 0.08);
   --clr-detail-bg:      rgba(255, 255, 255, 0.06);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #D69E2E;
+  --clr-accent:         #D69E2E;
   --clr-primary:        #ECC94B;
   --clr-primary-hover:  #D69E2E;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.35);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.4);
 }
 
 
@@ -956,37 +1064,42 @@ hr {
 
 /* Default — Day: Neutral light */
 .theme-default-day {
-  --bg-start:           #F5F7FA;
-  --bg-end:             #E8ECF1;
-  --clr-card:           #FFFFFF;
+  --bg-start:           #EEF4FF;
+  --bg-end:             #DAE5FA;
+  --clr-card:           rgba(255, 255, 255, 0.55);
+  --clr-glass-bg:       rgba(255, 255, 255, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.35);
   --clr-text:           #1F2937;
   --clr-text-secondary: #6B7280;
-  --clr-border:         #E5E7EB;
-  --clr-detail-bg:      #F9FAFB;
-  --clr-detail-hover:   #F3F4F6;
-  --clr-icon:           #9CA3AF;
-  --clr-primary:        #2563EB;
-  --clr-primary-hover:  #1D4ED8;
-  --shadow-card:        0 1px 3px rgba(0, 0, 0, 0.06),
-                        0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card-hover:  0 4px 12px rgba(0, 0, 0, 0.08);
+  --clr-border:         rgba(148, 163, 184, 0.18);
+  --clr-detail-bg:      rgba(255, 255, 255, 0.35);
+  --clr-detail-hover:   rgba(255, 255, 255, 0.55);
+  --clr-icon:           #94A3B8;
+  --clr-accent:         #60A5FA;
+  --clr-primary:        #3B82F6;
+  --clr-primary-hover:  #2563EB;
+  --shadow-card:        0 2px 16px rgba(30, 41, 59, 0.07);
+  --shadow-card-hover:  0 8px 32px rgba(30, 41, 59, 0.12);
 }
 
 /* Default — Night: Neutral dark */
 .theme-default-night {
   --bg-start:           #111827;
   --bg-end:             #1F2937;
-  --clr-card:           rgba(31, 41, 55, 0.9);
+  --clr-card:           rgba(31, 41, 55, 0.65);
+  --clr-glass-bg:       rgba(31, 41, 55, 0.55);
+  --clr-glass-border:   rgba(255, 255, 255, 0.08);
   --clr-text:           #F3F4F6;
   --clr-text-secondary: #9CA3AF;
-  --clr-border:         rgba(255, 255, 255, 0.1);
+  --clr-border:         rgba(255, 255, 255, 0.08);
   --clr-detail-bg:      rgba(255, 255, 255, 0.05);
   --clr-detail-hover:   rgba(255, 255, 255, 0.1);
   --clr-icon:           #6B7280;
+  --clr-accent:         #60A5FA;
   --clr-primary:        #60A5FA;
   --clr-primary-hover:  #3B82F6;
-  --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
+  --shadow-card:        0 4px 24px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover:  0 8px 40px rgba(0, 0, 0, 0.35);
 }
 
 
@@ -998,16 +1111,17 @@ hr {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-16);
   margin-top: var(--space-8);
 }
 
 .forecast__title {
-  font-size: var(--fs-base);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
   color: var(--clr-text);
   margin-left: var(--space-4);
   transition: color 0.6s ease;
+  letter-spacing: -0.3px;
 }
 
 /* Responsive Forecast Grid */
@@ -1024,22 +1138,24 @@ hr {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--clr-card);
-  border: 1px solid var(--clr-border);
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--clr-glass-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-16) var(--space-8);
-  box-shadow: var(--shadow-card);
+  padding: var(--space-20) var(--space-12);
+  box-shadow: var(--shadow-soft);
   text-align: center;
-  gap: var(--space-4);
+  gap: var(--space-6);
   transition: background 0.6s ease,
               border-color 0.6s ease,
-              box-shadow 0.6s ease,
+              box-shadow 0.22s ease,
               color 0.6s ease,
-              transform 0.2s ease;
+              transform 0.22s ease;
 }
 
 .forecast__card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -1064,7 +1180,7 @@ hr {
 }
 
 .forecast__desc {
-  font-size: var(--fs-xs);
+  font-size: 0.75rem;
   color: var(--clr-text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -1116,7 +1232,7 @@ hr {
   background-size: 200% 100%;
   animation: shimmer-load 1.5s infinite linear;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--clr-border);
+  border: 1px solid var(--clr-glass-border);
   transition: background 0.6s ease, border-color 0.6s ease;
 }
 
@@ -1133,12 +1249,332 @@ hr {
 .forecast__error {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
-  color: #dc2626;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: var(--radius);
-  padding: var(--space-12) var(--space-16);
+  color: var(--clr-danger);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16) var(--space-20);
   text-align: center;
   width: 100%;
 }
+
+
+/* ==========================================================
+   25. API Status Bar
+   ========================================================== */
+.api-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 8px 16px;
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-soft);
+  font-size: 0.8125rem;
+  color: var(--clr-text-secondary);
+  margin-top: var(--space-12);
+}
+
+.api-status:hover {
+  box-shadow: var(--shadow-card);
+  background: var(--clr-detail-hover);
+}
+
+.api-status__dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--clr-success);
+  border-radius: 50%;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.api-status__dot::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--clr-success);
+  opacity: 0.4;
+  animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+}
+
+.api-status__link {
+  color: var(--clr-primary);
+  text-decoration: none;
+  font-weight: var(--fw-medium);
+  transition: color 0.22s ease;
+}
+
+.api-status__link:hover {
+  color: var(--clr-primary-hover);
+  text-decoration: underline;
+}
+
+
+/* ==========================================================
+   26. AIR QUALITY INDEX (AQI) DASHBOARD
+   ========================================================== */
+.aqi {
+  width: 100%;
+}
+
+.aqi__card {
+  width: 100%;
+  background: var(--clr-glass-bg);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-card);
+  padding: var(--space-32) var(--space-40);
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              box-shadow 0.22s ease,
+              transform 0.22s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.aqi__card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Color mapping variables per AQI level */
+.aqi__card[data-aqi="1"] {
+  --aqi-color: #22C55E;
+}
+.aqi__card[data-aqi="2"] {
+  --aqi-color: #84CC16;
+}
+.aqi__card[data-aqi="3"] {
+  --aqi-color: #EAB308;
+}
+.aqi__card[data-aqi="4"] {
+  --aqi-color: #F97316;
+}
+.aqi__card[data-aqi="5"] {
+  --aqi-color: #EF4444;
+}
+
+/* Left accent border highlight */
+.aqi__card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 6px;
+  background-color: var(--aqi-color);
+  transition: background-color 0.4s ease;
+}
+
+.aqi__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: var(--space-16);
+}
+
+.aqi__title {
+  font-size: var(--fs-md); /* 18px */
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  letter-spacing: -0.2px;
+}
+
+/* Rounded colored badge pill */
+.aqi__badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  box-shadow: var(--shadow-soft);
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+
+.aqi__badge-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--aqi-color);
+  border-radius: 50%;
+  transition: background-color 0.4s ease;
+}
+
+.aqi__status-row {
+  margin-bottom: var(--space-8);
+}
+
+.aqi__status {
+  font-size: var(--fs-lg); /* 22px */
+  font-weight: var(--fw-bold);
+  color: var(--aqi-color);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: color 0.4s ease;
+}
+
+.aqi__summary {
+  font-size: var(--fs-base); /* 16px */
+  color: var(--clr-text-secondary);
+  line-height: 1.45;
+  margin-bottom: var(--space-20);
+}
+
+.aqi__divider {
+  width: 100%;
+  height: 1px;
+  background: var(--clr-border);
+  margin: var(--space-20) 0;
+}
+
+/* Health Advice Section */
+.aqi__health-advice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.aqi__advice-title {
+  font-size: var(--fs-xs); /* 14px */
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.aqi__advice-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.aqi__advice-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  font-size: var(--fs-base); /* 16px */
+  color: var(--clr-text);
+  line-height: 1.4;
+}
+
+.aqi__advice-check {
+  color: var(--aqi-color);
+  font-weight: var(--fw-bold);
+  flex-shrink: 0;
+  display: inline-block;
+  line-height: 1;
+  font-size: 1.125rem;
+  transition: color 0.4s ease;
+}
+
+/* Pollutants Section */
+.aqi__pollutants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.aqi__pollutants-title {
+  font-size: var(--fs-xs); /* 14px */
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.aqi__pollutants-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-12);
+  width: 100%;
+}
+
+.aqi__pollutant-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-8);
+  background: var(--clr-detail-bg);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: var(--radius);
+  transition: background 0.22s ease, transform 0.22s ease;
+}
+
+.aqi__pollutant-chip:hover {
+  background: var(--clr-detail-hover);
+  transform: translateY(-2px);
+}
+
+.aqi__pollutant-label {
+  font-size: 0.75rem;
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-secondary);
+}
+
+.aqi__pollutant-val {
+  font-size: 0.9375rem;
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+}
+
+/* Skeleton Loading State for AQI */
+.aqi__skeleton {
+  height: 380px;
+  background: linear-gradient(
+    90deg,
+    var(--clr-detail-bg) 25%,
+    var(--clr-detail-hover) 50%,
+    var(--clr-detail-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-load 1.5s infinite linear;
+  border-radius: 24px;
+  border: 1px solid var(--clr-glass-border);
+}
+
+.aqi__error {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-danger);
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16) var(--space-20);
+  text-align: center;
+  width: 100%;
+}
+
 

@@ -1,6 +1,6 @@
 /* ==========================================================
    responsive.css — Responsive Breakpoints
-   WeatherNow — Phase 2 (Responsive & UI Quality)
+   WeatherNow — Premium UI Polish
    ==========================================================
    Breakpoints:
      Mobile:  320px – 480px
@@ -25,27 +25,42 @@
   }
 
   .app__title {
-    font-size: 1.125rem;
+    font-size: 1.75rem;
+  }
+
+  .app__title-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app__subtitle {
+    font-size: 0.8125rem;
   }
 
   /* Reduce card padding */
   .weather-card {
     padding: var(--space-24) var(--space-16);
+    border-radius: var(--radius-lg);
     gap: 2px;
   }
 
   /* Scale down weather icon */
-  .weather-card__icon svg {
-    width: 56px;
-    height: 56px;
+  .weather-card__icon svg,
+  .weather-card__icon img {
+    width: 64px;
+    height: 64px;
   }
 
   .weather-card__temp {
-    font-size: 2.25rem;
+    font-size: 2.75rem;
   }
 
   .weather-card__city {
-    font-size: var(--fs-base);
+    font-size: 1.25rem;
+  }
+
+  .weather-card__desc {
+    font-size: var(--fs-sm);
   }
 
   /* Stack details into single column on tiny screens */
@@ -69,22 +84,24 @@
   .detail__label {
     flex: 1;
     text-align: left;
-    font-size: var(--fs-xs);
+    font-size: 0.6875rem;
   }
 
   .detail__value {
-    font-size: var(--fs-base);
+    font-size: var(--fs-sm);
     text-align: right;
   }
 
   /* Search: smaller button on tight screens */
   .search__wrapper {
-    padding: 3px 3px 3px var(--space-12);
+    padding: 4px 4px 4px var(--space-12);
+    min-height: 50px;
+    border-radius: 14px;
   }
 
   .search__btn {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
   }
 
   .search__btn svg {
@@ -94,20 +111,36 @@
 
   /* Location Button: compact padding and size on small screens */
   .location-btn {
-    padding: var(--space-8) var(--space-12);
+    padding: var(--space-12) var(--space-16);
+    min-height: 50px;
     font-size: var(--fs-sm);
+    border-radius: 14px;
   }
 
   /* History Items: compact spacing on small screens */
   .history__item {
-    padding: 4px 10px;
-    font-size: var(--fs-xs);
+    padding: 6px 14px;
+    font-size: 0.8125rem;
+    min-height: 36px;
   }
 
-  /* Unit Toggle Buttons: compact spacing on small screens */
+  .history__list {
+    gap: var(--space-8);
+  }
+
+  /* Unit Toggle: compact on small screens */
+  .unit-toggle {
+    min-height: 40px;
+  }
+
   .unit-toggle__btn {
-    padding: 4px 10px;
-    font-size: var(--fs-xs);
+    padding: 6px 16px;
+    font-size: 0.8125rem;
+  }
+
+  /* Forecast: tighter padding */
+  .forecast__title {
+    font-size: var(--fs-base);
   }
 }
 
@@ -123,23 +156,39 @@
   }
 
   .app {
-    gap: var(--space-16);
+    gap: var(--space-20);
+  }
+
+  .app__title {
+    font-size: 2rem;
+  }
+
+  .app__title-icon svg {
+    width: 30px;
+    height: 30px;
   }
 
   .weather-card {
     padding: var(--space-24) var(--space-20);
+    border-radius: 20px;
   }
 
-  .weather-card__icon svg {
-    width: 64px;
-    height: 64px;
+  .weather-card__icon svg,
+  .weather-card__icon img {
+    width: 72px;
+    height: 72px;
   }
 
   .weather-card__temp {
-    font-size: 2.5rem;
+    font-size: 3rem;
+  }
+
+  .weather-card__city {
+    font-size: 1.5rem;
   }
 
   .weather-card__details {
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-8);
   }
 
@@ -148,7 +197,11 @@
   }
 
   .detail__value {
-    font-size: var(--fs-base);
+    font-size: var(--fs-sm);
+  }
+
+  .forecast__title {
+    font-size: 1.125rem;
   }
 }
 
@@ -164,7 +217,28 @@
   }
 
   .app {
-    max-width: var(--card-max-width);
+    max-width: 600px;
+  }
+
+  .app__title {
+    font-size: 2.5rem;
+  }
+
+  .weather-card {
+    padding: var(--space-32) var(--space-24);
+    border-radius: 22px;
+  }
+
+  .weather-card__temp {
+    font-size: 3.5rem;
+  }
+
+  .weather-card__city {
+    font-size: 1.75rem;
+  }
+
+  .weather-card__details {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -172,16 +246,16 @@
 /* ----------------------------------------------------------
    4. Laptop (769px – 1024px)
    ----------------------------------------------------------
-   Card already looks good at 420px max-width.
+   Card already looks good at wider width.
    Slight padding increase on body for visual balance.
    ---------------------------------------------------------- */
 @media (min-width: 769px) and (max-width: 1024px) {
   body {
-    padding: var(--space-32);
+    padding: var(--space-40) var(--space-32);
   }
 
   .app {
-    max-width: var(--card-max-width);
+    max-width: 800px;
   }
 }
 
@@ -189,11 +263,15 @@
 /* ----------------------------------------------------------
    5. Desktop (1025px+)
    ----------------------------------------------------------
-   Card stays 420px — no wider. Large screens just centre it.
+   Full 960px width, centred.
    ---------------------------------------------------------- */
 @media (min-width: 1025px) {
   .app {
     max-width: var(--card-max-width);
+  }
+
+  body {
+    padding: var(--space-40);
   }
 }
 
@@ -211,17 +289,27 @@
     gap: var(--space-12);
   }
 
-  .weather-card {
-    padding: var(--space-20) var(--space-16);
+  .app__title {
+    font-size: 1.5rem;
   }
 
-  .weather-card__icon svg {
-    width: 48px;
-    height: 48px;
+  .weather-card {
+    padding: var(--space-20) var(--space-16);
+    border-radius: var(--radius-lg);
+  }
+
+  .weather-card__icon svg,
+  .weather-card__icon img {
+    width: 56px;
+    height: 56px;
   }
 
   .weather-card__temp {
-    font-size: 2rem;
+    font-size: 2.25rem;
+  }
+
+  .weather-card__city {
+    font-size: 1.25rem;
   }
 
   .weather-card__divider {
@@ -238,12 +326,16 @@
    ---------------------------------------------------------- */
 @media (hover: none) and (pointer: coarse) {
   .search__btn {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
   }
 
   .detail {
     padding: var(--space-16);
+  }
+
+  .history__item {
+    min-height: 44px;
   }
 }
 
@@ -282,8 +374,62 @@
 
   .forecast__card,
   .forecast__skeleton {
-    flex: 0 0 100px;
+    flex: 0 0 110px;
     scroll-snap-align: start;
-    padding: var(--space-12) var(--space-4);
+    padding: var(--space-16) var(--space-8);
   }
 }
+
+
+/* ----------------------------------------------------------
+   9. Air Quality Index Responsive Layouts (Phase 10)
+   ---------------------------------------------------------- */
+
+/* Small Mobile Screens (max-width: 380px) */
+@media (max-width: 380px) {
+  .aqi__card {
+    padding: var(--space-20) var(--space-16);
+    border-radius: var(--radius-lg);
+  }
+
+  .aqi__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+
+  .aqi__title {
+    font-size: var(--fs-base);
+  }
+
+  .aqi__status {
+    font-size: var(--fs-md);
+  }
+
+  .aqi__summary {
+    font-size: var(--fs-sm);
+    margin-bottom: var(--space-12);
+  }
+
+  .aqi__advice-item {
+    font-size: var(--fs-sm);
+  }
+
+  .aqi__pollutants-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8);
+  }
+
+  .aqi__pollutant-chip {
+    padding: var(--space-8) var(--space-4);
+  }
+}
+
+/* Touch Devices (larger tap targets where appropriate) */
+@media (hover: none) and (pointer: coarse) {
+  .aqi__pollutant-chip {
+    min-height: 48px;
+    justify-content: center;
+  }
+}
+

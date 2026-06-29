@@ -51,6 +51,7 @@ let cachedCoordinates = null;
 let currentUnit = localStorage.getItem('weatherNow_unit') || 'metric';
 let currentWeatherData = null;
 let currentForecastData = null;
+let currentAqiData = null;
 
 
 /* ----------------------------------------------------------
@@ -151,6 +152,7 @@ async function handleLocationSearch() {
   // 4. Show loading state
   showLoading();
   showForecastLoading();
+  showAqiLoading();
 
   try {
     // 5. Get coordinates — use cache if available
@@ -167,14 +169,18 @@ async function handleLocationSearch() {
       cachedCoordinates = coords;
     }
 
-    // 6. Fetch current weather and forecast in parallel
+    // 6. Fetch current weather, forecast, and AQI in parallel
     const weatherPromise = getWeatherByCoordinates(coords.latitude, coords.longitude);
     const forecastPromise = getForecastByCoordinates(coords.latitude, coords.longitude).catch((err) => {
       console.error('Forecast retrieval failed:', err);
       return null;
     });
+    const aqiPromise = getAirQuality(coords.latitude, coords.longitude).catch((err) => {
+      console.error('AQI retrieval failed:', err);
+      return null;
+    });
 
-    const [weatherData, forecastData] = await Promise.all([weatherPromise, forecastPromise]);
+    const [weatherData, forecastData, aqiData] = await Promise.all([weatherPromise, forecastPromise, aqiPromise]);
 
     // Cache the response in-memory for unit switches
     currentWeatherData = weatherData;
@@ -198,6 +204,15 @@ async function handleLocationSearch() {
       currentForecastData = null;
       showForecastError();
     }
+
+    // 8.7. Render AQI
+    if (aqiData) {
+      currentAqiData = aqiData;
+      updateAqi(aqiData);
+    } else {
+      currentAqiData = null;
+      showAqiError();
+    }
   } catch (error) {
     // 9. Display the user-friendly error message
     showError(error.message);
@@ -208,6 +223,7 @@ async function handleLocationSearch() {
     // 11. Always clean up — hide spinner & unlock search
     hideLoading();
     hideForecastLoading();
+    hideAqiLoading();
     isSearching = false;
   }
 }
@@ -257,6 +273,7 @@ async function handleSearch() {
   // 5. Show loading state (spinner inside card, search disabled)
   showLoading();
   showForecastLoading();
+  showAqiLoading();
 
   try {
     // 6. Fetch weather data and forecast in parallel
@@ -290,6 +307,22 @@ async function handleSearch() {
       currentForecastData = null;
       showForecastError();
     }
+
+    // 8.7. Fetch and render AQI using coordinates from weatherData
+    if (weatherData && weatherData.coord) {
+      try {
+        const aqiData = await getAirQuality(weatherData.coord.lat, weatherData.coord.lon);
+        currentAqiData = aqiData;
+        updateAqi(aqiData);
+      } catch (err) {
+        console.error('AQI retrieval failed:', err);
+        currentAqiData = null;
+        showAqiError();
+      }
+    } else {
+      currentAqiData = null;
+      showAqiError();
+    }
   } catch (error) {
     // 9. Display the user-friendly error message.
     //    All errors from api.js are already formatted for the user,
@@ -302,6 +335,7 @@ async function handleSearch() {
     // 11. Always clean up — hide spinner & unlock search
     hideLoading();
     hideForecastLoading();
+    hideAqiLoading();
     isSearching = false;
   }
 }

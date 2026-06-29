@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="A modern, elegant weather application providing real-time weather data for any city worldwide." />
-  <meta name="theme-color" content="#F5F7FA" />
+  <meta name="theme-color" content="#EEF4FF" />
 
   <title>WeatherNow — Live Weather at a Glance</title>
 
@@ -50,6 +50,7 @@
         </span>
         WeatherNow
       </h1>
+      <p class="app__subtitle">Reliable forecasts at a glance</p>
     </header>
 
     <!-- ========== Search Section ========== -->
@@ -157,7 +158,7 @@
       <!-- Weather Icon -->
       <div class="weather-card__icon" id="weatherIcon">
         <!-- Placeholder cloud/sun SVG icon -->
-        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
           <path d="M22 10a2 2 0 0 0-2-2h-.6"/>
         </svg>
@@ -232,6 +233,84 @@
     </section>
     <!-- /.weather-card -->
 
+    <!-- ========== Air Quality Section ========== -->
+    <section class="aqi hidden" id="aqiSection" aria-label="Air Quality Index Information">
+      <div class="aqi__card" id="aqiBadge" data-aqi="1">
+        
+        <!-- Skeleton Loader -->
+        <div class="aqi__loader hidden" id="aqiLoader" aria-hidden="true">
+          <div class="aqi__skeleton"></div>
+        </div>
+
+        <!-- Error Alert -->
+        <p class="aqi__error hidden" id="aqiError" role="alert">Air quality report unavailable.</p>
+
+        <!-- AQI Content -->
+        <div class="aqi__content" id="aqiContent">
+          
+          <header class="aqi__header">
+            <h2 class="aqi__title">🌿 Air Quality</h2>
+            <div class="aqi__badge-pill">
+              <span class="aqi__badge-dot" aria-hidden="true"></span>
+              <span class="aqi__badge-text">AQI <span id="aqiValue">--</span></span>
+            </div>
+          </header>
+
+          <div class="aqi__status-row">
+            <span class="aqi__status" id="aqiStatus">GOOD</span>
+          </div>
+
+          <p class="aqi__summary" id="aqiRecommendation">Air quality is excellent. Perfect for outdoor activities.</p>
+
+          <hr class="aqi__divider" />
+
+          <section class="aqi__health-advice">
+            <h3 class="aqi__advice-title">Health Advice</h3>
+            <ul class="aqi__advice-list" id="aqiAdviceList">
+              <!-- Populated dynamically by JS -->
+            </ul>
+          </section>
+
+          <hr class="aqi__divider" />
+
+          <!-- Pollutants Grid -->
+          <section class="aqi__pollutants">
+            <h3 class="aqi__pollutants-title">Pollutants</h3>
+            <div class="aqi__pollutants-grid">
+              <div class="aqi__pollutant-chip">
+                <span class="aqi__pollutant-label">PM2.5</span>
+                <span class="aqi__pollutant-val" id="aqiPm25">--</span>
+              </div>
+              <div class="aqi__pollutant-chip">
+                <span class="aqi__pollutant-label">PM10</span>
+                <span class="aqi__pollutant-val" id="aqiPm10">--</span>
+              </div>
+              <div class="aqi__pollutant-chip">
+                <span class="aqi__pollutant-label">CO</span>
+                <span class="aqi__pollutant-val" id="aqiCo">--</span>
+              </div>
+              <div class="aqi__pollutant-chip">
+                <span class="aqi__pollutant-label">NO₂</span>
+                <span class="aqi__pollutant-val" id="aqiNo2">--</span>
+              </div>
+              <div class="aqi__pollutant-chip">
+                <span class="aqi__pollutant-label">O₃</span>
+                <span class="aqi__pollutant-val" id="aqiO3">--</span>
+              </div>
+              <div class="aqi__pollutant-chip">
+                <span class="aqi__pollutant-label">SO₂</span>
+                <span class="aqi__pollutant-val" id="aqiSo2">--</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+        <!-- /.aqi__content -->
+
+      </div>
+      <!-- /.aqi__card -->
+    </section>
+
     <!-- ========== 5-Day Forecast ========== -->
     <section class="forecast hidden" id="forecastSection" aria-label="5-day weather forecast">
       <h2 class="forecast__title">5-Day Forecast</h2>
@@ -253,6 +332,12 @@
         <!-- Rendered dynamically by JS -->
       </div>
     </section>
+
+    <!-- ========== API Status Bar ========== -->
+    <div class="api-status" role="status" aria-label="API status: live connection to OpenWeatherMap">
+      <span class="api-status__dot" aria-hidden="true"></span>
+      <span class="api-status__text">Data dynamically sourced from <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer" class="api-status__link">OpenWeatherMap API</a></span>
+    </div>
 
     <!-- ========== Footer ========== -->
     <footer class="app__footer">

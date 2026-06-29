@@ -238,3 +238,83 @@ function processForecastData(list) {
 
   return result;
 }
+
+
+/* ----------------------------------------------------------
+   Phase 10: Air Quality Index Mapping & Health Advice
+   ---------------------------------------------------------- */
+
+const AQI_STATUS_MAP = {
+  1: {
+    status: 'GOOD',
+    summary: 'Air quality is excellent. Perfect for outdoor activities.',
+    advice: [
+      'Outdoor exercise is safe',
+      'Windows can remain open',
+      'No precautions required'
+    ],
+    adviceIcon: '✓',
+    color: '#22C55E',
+    indicator: '🟢'
+  },
+  2: {
+    status: 'FAIR',
+    summary: 'Air quality is acceptable.',
+    advice: [
+      'Sensitive individuals may notice minor effects.'
+    ],
+    adviceIcon: '•',
+    color: '#84CC16',
+    indicator: '🟢'
+  },
+  3: {
+    status: 'MODERATE',
+    summary: 'Air pollution is noticeable.',
+    advice: [
+      'Sensitive groups should reduce prolonged outdoor activities.'
+    ],
+    adviceIcon: '•',
+    color: '#EAB308',
+    indicator: '🟡'
+  },
+  4: {
+    status: 'POOR',
+    summary: 'Air quality is unhealthy.',
+    advice: [
+      'Reduce outdoor exercise.',
+      'Wear a mask if staying outside for long periods.'
+    ],
+    adviceIcon: '•',
+    color: '#F97316',
+    indicator: '🟠'
+  },
+  5: {
+    status: 'VERY POOR',
+    summary: 'Air pollution is hazardous.',
+    advice: [
+      'Avoid outdoor activities.',
+      'Keep windows closed.',
+      'Wear protective masks if going outside.'
+    ],
+    adviceIcon: '•',
+    color: '#EF4444',
+    indicator: '🔴'
+  }
+};
+
+/**
+ * Returns the status text, advice list, and indicator attributes for a given AQI index.
+ * @param {number} aqi — AQI index (1–5)
+ * @returns {Object} Full descriptive AQI object
+ */
+function getAQIDescription(aqi) {
+  return AQI_STATUS_MAP[aqi] || {
+    status: 'UNKNOWN',
+    summary: 'Air quality data unavailable.',
+    advice: ['No recommendations available.'],
+    adviceIcon: '•',
+    color: '#94A3B8',
+    indicator: '⚪'
+  };
+}
+

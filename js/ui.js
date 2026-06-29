@@ -48,6 +48,21 @@ const DOM = {
   forecastLoader: document.getElementById('forecastLoader'),
   forecastError:  document.getElementById('forecastError'),
   forecastGrid:   document.getElementById('forecastGrid'),
+  aqiSection:     document.getElementById('aqiSection'),
+  aqiLoader:      document.getElementById('aqiLoader'),
+  aqiError:       document.getElementById('aqiError'),
+  aqiContent:     document.getElementById('aqiContent'),
+  aqiBadge:       document.getElementById('aqiBadge'),
+  aqiValue:       document.getElementById('aqiValue'),
+  aqiStatus:      document.getElementById('aqiStatus'),
+  aqiRecommendation: document.getElementById('aqiRecommendation'),
+  aqiAdviceList:  document.getElementById('aqiAdviceList'),
+  aqiPm25:        document.getElementById('aqiPm25'),
+  aqiPm10:        document.getElementById('aqiPm10'),
+  aqiCo:          document.getElementById('aqiCo'),
+  aqiNo2:         document.getElementById('aqiNo2'),
+  aqiSo2:         document.getElementById('aqiSo2'),
+  aqiO3:          document.getElementById('aqiO3'),
 };
 
 
@@ -263,6 +278,9 @@ function clearWeather() {
 
   // Clear forecast
   clearForecast();
+
+  // Clear AQI
+  clearAqi();
 }
 
 
@@ -657,3 +675,112 @@ function updateForecastValues(unit) {
     }
   });
 }
+
+
+/* ----------------------------------------------------------
+   Phase 10: Air Quality Index UI Rendering
+   ---------------------------------------------------------- */
+
+/**
+ * Toggles AQI section state to loading: displays loader, hides content/errors.
+ */
+function showAqiLoading() {
+  if (DOM.aqiSection) DOM.aqiSection.classList.remove('hidden');
+  if (DOM.aqiLoader) {
+    DOM.aqiLoader.classList.remove('hidden');
+    DOM.aqiLoader.setAttribute('aria-hidden', 'false');
+  }
+  if (DOM.aqiContent) DOM.aqiContent.classList.add('hidden');
+  if (DOM.aqiError) DOM.aqiError.classList.add('hidden');
+}
+
+/**
+ * Hides AQI loading skeleton.
+ */
+function hideAqiLoading() {
+  if (DOM.aqiLoader) {
+    DOM.aqiLoader.classList.add('hidden');
+    DOM.aqiLoader.setAttribute('aria-hidden', 'true');
+  }
+}
+
+/**
+ * Displays error state for the AQI section.
+ */
+function showAqiError() {
+  if (DOM.aqiSection) DOM.aqiSection.classList.remove('hidden');
+  if (DOM.aqiError) DOM.aqiError.classList.remove('hidden');
+  if (DOM.aqiContent) DOM.aqiContent.classList.add('hidden');
+  hideAqiLoading();
+}
+
+/**
+ * Resets AQI details and hides the card.
+ */
+function clearAqi() {
+  if (DOM.aqiSection) DOM.aqiSection.classList.add('hidden');
+  if (DOM.aqiError) DOM.aqiError.classList.add('hidden');
+  if (DOM.aqiValue) DOM.aqiValue.textContent = '--';
+  if (DOM.aqiStatus) DOM.aqiStatus.textContent = '--';
+  if (DOM.aqiRecommendation) DOM.aqiRecommendation.textContent = '--';
+  if (DOM.aqiAdviceList) DOM.aqiAdviceList.innerHTML = '';
+  if (DOM.aqiPm25) DOM.aqiPm25.textContent = '--';
+  if (DOM.aqiPm10) DOM.aqiPm10.textContent = '--';
+  if (DOM.aqiCo) DOM.aqiCo.textContent = '--';
+  if (DOM.aqiNo2) DOM.aqiNo2.textContent = '--';
+  if (DOM.aqiSo2) DOM.aqiSo2.textContent = '--';
+  if (DOM.aqiO3) DOM.aqiO3.textContent = '--';
+  if (DOM.aqiBadge) DOM.aqiBadge.setAttribute('data-aqi', '1');
+}
+
+/**
+ * Populates AQI card elements and renders recommendations & pollutants.
+ */
+function updateAqi(aqiData) {
+  if (!aqiData || !aqiData.list || aqiData.list.length === 0) {
+    showAqiError();
+    return;
+  }
+
+  // Hide errors and reveal AQI content
+  if (DOM.aqiError) DOM.aqiError.classList.add('hidden');
+  if (DOM.aqiContent) DOM.aqiContent.classList.remove('hidden');
+
+  const mainData = aqiData.list[0];
+  const aqi = mainData.main.aqi; // 1 to 5
+  const components = mainData.components; // pollutant concentrations
+
+  // Update badge and numeric value
+  if (DOM.aqiValue) DOM.aqiValue.textContent = aqi;
+  if (DOM.aqiBadge) DOM.aqiBadge.setAttribute('data-aqi', aqi);
+
+  // Map values to custom specifications
+  const desc = getAQIDescription(aqi);
+  if (DOM.aqiStatus) DOM.aqiStatus.textContent = desc.status;
+  if (DOM.aqiRecommendation) DOM.aqiRecommendation.textContent = desc.summary;
+
+  // Render bullet list of advice
+  if (DOM.aqiAdviceList && desc.advice) {
+    DOM.aqiAdviceList.innerHTML = desc.advice
+      .map(
+        (item) => `
+        <li class="aqi__advice-item">
+          <span class="aqi__advice-check" aria-hidden="true">${desc.adviceIcon}</span>
+          <span class="aqi__advice-text">${item}</span>
+        </li>
+      `
+      )
+      .join('');
+  }
+
+  // Render individual pollutants with 1 decimal accuracy (if present)
+  if (components) {
+    if (DOM.aqiPm25 && components.pm2_5 !== undefined) DOM.aqiPm25.textContent = components.pm2_5.toFixed(1);
+    if (DOM.aqiPm10 && components.pm10 !== undefined) DOM.aqiPm10.textContent = components.pm10.toFixed(1);
+    if (DOM.aqiCo && components.co !== undefined) DOM.aqiCo.textContent = components.co.toFixed(1);
+    if (DOM.aqiNo2 && components.no2 !== undefined) DOM.aqiNo2.textContent = components.no2.toFixed(1);
+    if (DOM.aqiSo2 && components.so2 !== undefined) DOM.aqiSo2.textContent = components.so2.toFixed(1);
+    if (DOM.aqiO3 && components.o3 !== undefined) DOM.aqiO3.textContent = components.o3.toFixed(1);
+  }
+}
+
