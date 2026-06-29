@@ -1,13 +1,14 @@
 /* ==========================================================
    utils.js — Utility / Helper Functions
-   WeatherNow — Phase 3 (API Integration)
+   WeatherNow — Phase 8 (Temperature Unit Toggle)
    ==========================================================
    Contains:
    - Input validation & sanitisation
    - Text formatting helpers
    - General-purpose utilities
+   - LocalStorage search history storage handlers
 
-   All functions are pure (no side-effects) and reusable.
+   All functions are pure (no side-effects) or scoped helpers.
    ========================================================== */
 
 'use strict';
@@ -56,4 +57,184 @@ function capitalizeWords(str) {
    ---------------------------------------------------------- */
 function isDaytime(dt, sunrise, sunset) {
   return dt >= sunrise && dt < sunset;
+}
+
+/* ----------------------------------------------------------
+   LocalStorage History Helpers
+   ---------------------------------------------------------- */
+const HISTORY_KEY = 'weatherNow_searchHistory';
+const MAX_HISTORY_ITEMS = 5;
+
+/**
+ * Retrieves the search history array from localStorage.
+ * @returns {string[]} Array of city names
+ */
+function getSearchHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error('Failed to parse search history from localStorage:', e);
+    return [];
+  }
+}
+
+/**
+ * Saves a city to the search history in localStorage.
+ * Removes duplicate entries (case-insensitive) and moves the city
+ * to the top. Caps the total history size at MAX_HISTORY_ITEMS.
+ * @param {string} city - The city name
+ */
+function saveSearchHistory(city) {
+  if (!city) return;
+  const history = getSearchHistory();
+  const formattedCity = capitalizeWords(city.trim());
+
+  // Filter out any existing case-insensitive duplicates
+  const filtered = history.filter(
+    (item) => item.toLowerCase() !== formattedCity.toLowerCase()
+  );
+
+  // Add the new search to the beginning
+  filtered.unshift(formattedCity);
+
+  // Limit history items to the maximum size
+  if (filtered.length > MAX_HISTORY_ITEMS) {
+    filtered.pop();
+  }
+
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
+  } catch (e) {
+    console.error('Failed to save search history to localStorage:', e);
+  }
+}
+
+/**
+ * Clears the search history from localStorage.
+ */
+function clearSearchHistory() {
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+  } catch (e) {
+    console.error('Failed to clear search history from localStorage:', e);
+  }
+}
+
+/* ----------------------------------------------------------
+   Phase 8: Temperature and Wind Unit Conversions
+   ---------------------------------------------------------- */
+
+/**
+ * Converts Celsius to Fahrenheit.
+ * @param {number} c — Temperature in Celsius
+ * @returns {number} Temperature in Fahrenheit
+ */
+function celsiusToFahrenheit(c) {
+  return (c * 9) / 5 + 32;
+}
+
+/**
+ * Converts Fahrenheit to Celsius.
+ * @param {number} f — Temperature in Fahrenheit
+ * @returns {number} Temperature in Celsius
+ */
+function fahrenheitToCelsius(f) {
+  return ((f - 32) * 5) / 9;
+}
+
+/**
+ * Converts temperature from metric (Celsius) to target unit.
+ * @param {number} temp — Temperature in Celsius
+ * @param {string} targetUnit — 'metric' or 'imperial'
+ * @returns {number} Converted temperature
+ */
+function convertTemperature(temp, targetUnit) {
+  if (targetUnit === 'imperial') {
+    return celsiusToFahrenheit(temp);
+  }
+  return temp;
+}
+
+/**
+ * Converts wind speed from metric (m/s) to target unit (mph for imperial).
+ * @param {number} speed — Wind speed in m/s
+ * @param {string} targetUnit — 'metric' or 'imperial'
+ * @returns {number} Converted wind speed
+ */
+function convertWindSpeed(speed, targetUnit) {
+  if (targetUnit === 'imperial') {
+    return speed * 2.23694;
+  }
+  return speed;
+}
+
+
+/* ----------------------------------------------------------
+   processForecastData(list)
+   ----------------------------------------------------------
+   Groups forecast entries (every 3 hours) by day, then:
+   1. Finds the overall max/min temperature for each day.
+   2. Selects the forecast closest to 12:00 PM (noon) to represent
+      the weather condition description and icon for that day.
+   3. Returns an array of exactly 5 unique future days.
+   ---------------------------------------------------------- */
+function processForecastData(list) {
+  const grouped = {};
+  const todayStr = new Date().toDateString();
+
+  // Group 3-hourly forecast items by date string
+  list.forEach((item) => {
+    const dateStr = new Date(item.dt * 1000).toDateString();
+
+    // Skip today's data so we always show the next 5 future days
+    if (dateStr === todayStr) return;
+
+    if (!grouped[dateStr]) {
+      grouped[dateStr] = [];
+    }
+    grouped[dateStr].push(item);
+  });
+
+  const result = [];
+  const days = Object.keys(grouped).slice(0, 5); // Pick exactly the next 5 days
+
+  days.forEach((dayStr) => {
+    const dayItems = grouped[dayStr];
+
+    // Find the absolute High and Low temperatures for the entire day
+    let minTemp = Infinity;
+    let maxTemp = -Infinity;
+    dayItems.forEach((item) => {
+      if (item.main.temp_min < minTemp) minTemp = item.main.temp_min;
+      if (item.main.temp_max > maxTemp) maxTemp = item.main.temp_max;
+    });
+
+    // Find the forecast closest to 12:00 PM (noon) to represent the day's conditions
+    let representativeItem = dayItems[0];
+    let minDiff = Infinity;
+    dayItems.forEach((item) => {
+      const hour = new Date(item.dt * 1000).getHours();
+      const diff = Math.abs(hour - 12);
+      if (diff < minDiff) {
+        minDiff = diff;
+        representativeItem = item;
+      }
+    });
+
+    // Extract day name (e.g. "Mon")
+    const dayName = new Date(representativeItem.dt * 1000).toLocaleDateString('en-US', {
+      weekday: 'short',
+    });
+
+    result.push({
+      dayName,
+      icon: representativeItem.weather[0].icon,
+      description: representativeItem.weather[0].description,
+      tempMax: maxTemp,
+      tempMin: minTemp,
+    });
+  });
+
+  return result;
 }

@@ -1,16 +1,17 @@
 /* ==========================================================
    ui.js — UI Rendering & DOM Manipulation
-   WeatherNow — Phase 4 (Error Handling & Loading)
+   WeatherNow — Phase 6 (Geolocation)
    ==========================================================
    Handles:
    - Caching DOM element references
    - Showing / hiding the circular loading spinner
-   - Disabling / enabling the search button during loading
+   - Disabling / enabling search + location controls
    - Displaying error messages with icon
    - Updating the weather card with live API data
    - Clearing old data before a new search
+   - Dynamic weather themes
 
-   Depends on: utils.js (capitalizeWords)
+   Depends on: utils.js (capitalizeWords, isDaytime)
    ========================================================== */
 
 'use strict';
@@ -36,6 +37,17 @@ const DOM = {
   pressureValue:  document.getElementById('pressureValue'),
   errorMessage:   document.getElementById('errorMessage'),
   errorText:      document.getElementById('errorText'),
+  locationBtn:    document.getElementById('locationBtn'),
+  historySection: document.getElementById('historySection'),
+  historyList:    document.getElementById('historyList'),
+  clearHistoryBtn:document.getElementById('clearHistoryBtn'),
+  celsiusBtn:     document.getElementById('celsiusBtn'),
+  fahrenheitBtn:  document.getElementById('fahrenheitBtn'),
+  unitToggle:     document.getElementById('unitToggle'),
+  forecastSection:document.getElementById('forecastSection'),
+  forecastLoader: document.getElementById('forecastLoader'),
+  forecastError:  document.getElementById('forecastError'),
+  forecastGrid:   document.getElementById('forecastGrid'),
 };
 
 
@@ -50,6 +62,17 @@ function disableSearch() {
   DOM.searchBtn.disabled = true;
   DOM.searchInput.disabled = true;
   DOM.searchBtn.classList.add('search__btn--disabled');
+  // Also disable location button to prevent concurrent requests
+  disableLocationBtn();
+
+  // Disable search history buttons and clear button
+  const historyButtons = DOM.historyList.querySelectorAll('.history__item');
+  historyButtons.forEach((btn) => {
+    btn.disabled = true;
+    btn.classList.add('history__item--disabled');
+  });
+  DOM.clearHistoryBtn.disabled = true;
+  DOM.clearHistoryBtn.classList.add('history__clear-btn--disabled');
 }
 
 
@@ -63,6 +86,39 @@ function enableSearch() {
   DOM.searchBtn.disabled = false;
   DOM.searchInput.disabled = false;
   DOM.searchBtn.classList.remove('search__btn--disabled');
+  // Also re-enable location button
+  enableLocationBtn();
+
+  // Enable search history buttons and clear button
+  const historyButtons = DOM.historyList.querySelectorAll('.history__item');
+  historyButtons.forEach((btn) => {
+    btn.disabled = false;
+    btn.classList.remove('history__item--disabled');
+  });
+  DOM.clearHistoryBtn.disabled = false;
+  DOM.clearHistoryBtn.classList.remove('history__clear-btn--disabled');
+}
+
+
+/* ----------------------------------------------------------
+   disableLocationBtn()
+   ----------------------------------------------------------
+   Disables the location button during any loading state.
+   ---------------------------------------------------------- */
+function disableLocationBtn() {
+  DOM.locationBtn.disabled = true;
+  DOM.locationBtn.classList.add('location-btn--disabled');
+}
+
+
+/* ----------------------------------------------------------
+   enableLocationBtn()
+   ----------------------------------------------------------
+   Re-enables the location button after loading completes.
+   ---------------------------------------------------------- */
+function enableLocationBtn() {
+  DOM.locationBtn.disabled = false;
+  DOM.locationBtn.classList.remove('location-btn--disabled');
 }
 
 
@@ -204,16 +260,20 @@ function clearWeather() {
 
   // Hide errors
   hideError();
+
+  // Clear forecast
+  clearForecast();
 }
 
 
 /* ----------------------------------------------------------
-   updateWeather(data)
+   updateWeather(data, unit)
    ----------------------------------------------------------
    Populates the weather card with live data from the
    OpenWeatherMap API response.
 
    @param {Object} data — Parsed JSON from getWeatherByCity()
+   @param {string} [unit='metric'] — Active temperature unit
 
    API Response Structure (relevant fields):
    {
@@ -224,24 +284,22 @@ function clearWeather() {
      wind:    { speed }
    }
    ---------------------------------------------------------- */
-function updateWeather(data) {
+function updateWeather(data, unit = 'metric') {
   // --- Destructure the data we need ---
-  const { name, sys, main, weather, wind } = data;
+  const { name, sys, main, weather } = data;
 
   // --- City & Country ---
   DOM.cityName.textContent = `${name}, ${sys.country}`;
 
-  // --- Temperature (rounded to nearest integer) ---
-  DOM.temperature.textContent = `${Math.round(main.temp)}°C`;
-
   // --- Weather Description (capitalize each word) ---
   DOM.weatherDesc.textContent = capitalizeWords(weather[0].description);
 
-  // --- Detail Stats ---
-  DOM.feelsLikeValue.textContent = `${Math.round(main.feels_like)}°C`;
+  // --- Humidity & Pressure (these are static unit-agnostic stats) ---
   DOM.humidityValue.textContent  = `${main.humidity}%`;
-  DOM.windSpeedValue.textContent = `${main.wind_speed ?? wind.speed} m/s`;
   DOM.pressureValue.textContent  = `${main.pressure} hPa`;
+
+  // --- Temperature, Feels Like, & Wind Speed (unit-specific values) ---
+  updateWeatherValues(data, unit);
 
   // --- Weather Icon (from OpenWeatherMap CDN) ---
   const iconCode = weather[0].icon;
@@ -373,4 +431,229 @@ function updateTheme(weatherData) {
 function resetTheme() {
   document.body.classList.remove(...ALL_THEME_CLASSES);
   currentTheme = null;
+}
+
+
+/* ----------------------------------------------------------
+   renderSearchHistory()
+   ----------------------------------------------------------
+   Renders the recent searches list. Saves the JSON stringified
+   history array to compare on subsequent requests, ensuring
+   the DOM is only re-rendered when changes occur.
+   ---------------------------------------------------------- */
+let lastRenderedHistory = null;
+
+function renderSearchHistory() {
+  const history = getSearchHistory();
+  const historyString = JSON.stringify(history);
+
+  // Performance optimization: prevent unnecessary DOM re-writes
+  if (historyString === lastRenderedHistory) {
+    return;
+  }
+  lastRenderedHistory = historyString;
+
+  // Empty state handling
+  if (history.length === 0) {
+    DOM.historyList.innerHTML = '<p class="history__empty">No recent searches</p>';
+    DOM.clearHistoryBtn.classList.add('hidden');
+    return;
+  }
+
+  DOM.clearHistoryBtn.classList.remove('hidden');
+
+  // Map each search query to an accessible button element
+  DOM.historyList.innerHTML = history
+    .map((city) => {
+      return `
+        <button
+          type="button"
+          class="history__item"
+          data-city="${city}"
+          aria-label="Search weather for ${city}"
+        >${city}</button>
+      `;
+    })
+    .join('');
+}
+
+
+/* ----------------------------------------------------------
+   updateWeatherValues(data, unit)
+   ----------------------------------------------------------
+   Updates only the temperature, feels-like, and wind speed values
+   in the UI based on the chosen unit. Avoids re-rendering
+   the entire weather card.
+   ---------------------------------------------------------- */
+function updateWeatherValues(data, unit) {
+  if (!data) return;
+
+  const { main, wind } = data;
+
+  // Convert & update current temp
+  const tempVal = convertTemperature(main.temp, unit);
+  DOM.temperature.textContent = `${Math.round(tempVal)}°${
+    unit === 'metric' ? 'C' : 'F'
+  }`;
+
+  // Convert & update feels-like temp
+  const feelsLikeVal = convertTemperature(main.feels_like, unit);
+  DOM.feelsLikeValue.textContent = `${Math.round(feelsLikeVal)}°${
+    unit === 'metric' ? 'C' : 'F'
+  }`;
+
+  // Convert & update wind speed (m/s for metric, mph for imperial)
+  const baseWindSpeed = wind.speed;
+  const windVal = convertWindSpeed(baseWindSpeed, unit);
+  DOM.windSpeedValue.textContent = `${windVal.toFixed(1)} ${
+    unit === 'metric' ? 'm/s' : 'mph'
+  }`;
+}
+
+
+/* ----------------------------------------------------------
+   updateUnitToggleUI(activeUnit)
+   ----------------------------------------------------------
+   Updates the active/highlight styles and aria-pressed attributes
+   of the temperature unit toggle buttons.
+   ---------------------------------------------------------- */
+function updateUnitToggleUI(activeUnit) {
+  if (activeUnit === 'metric') {
+    DOM.celsiusBtn.classList.add('unit-toggle__btn--active');
+    DOM.celsiusBtn.setAttribute('aria-pressed', 'true');
+    DOM.fahrenheitBtn.classList.remove('unit-toggle__btn--active');
+    DOM.fahrenheitBtn.setAttribute('aria-pressed', 'false');
+  } else {
+    DOM.celsiusBtn.classList.remove('unit-toggle__btn--active');
+    DOM.celsiusBtn.setAttribute('aria-pressed', 'false');
+    DOM.fahrenheitBtn.classList.add('unit-toggle__btn--active');
+    DOM.fahrenheitBtn.setAttribute('aria-pressed', 'true');
+  }
+}
+
+
+/* ----------------------------------------------------------
+   showForecastLoading()
+   ----------------------------------------------------------
+   Reveals the forecast container, displays the skeleton loader,
+   and hides the forecast grid/errors.
+   ---------------------------------------------------------- */
+function showForecastLoading() {
+  DOM.forecastSection.classList.remove('hidden');
+  DOM.forecastLoader.classList.remove('hidden');
+  DOM.forecastLoader.setAttribute('aria-hidden', 'false');
+  DOM.forecastGrid.classList.add('hidden');
+  DOM.forecastError.classList.add('hidden');
+}
+
+
+/* ----------------------------------------------------------
+   hideForecastLoading()
+   ----------------------------------------------------------
+   Hides the forecast skeleton loader cards.
+   ---------------------------------------------------------- */
+function hideForecastLoading() {
+  DOM.forecastLoader.classList.add('hidden');
+  DOM.forecastLoader.setAttribute('aria-hidden', 'true');
+}
+
+
+/* ----------------------------------------------------------
+   showForecastError()
+   ----------------------------------------------------------
+   Reveals the forecast container and shows a fallback error message
+   indicating forecast retrieval failed, while preserving current weather.
+   ---------------------------------------------------------- */
+function showForecastError() {
+  DOM.forecastSection.classList.remove('hidden');
+  DOM.forecastError.classList.remove('hidden');
+  DOM.forecastGrid.classList.add('hidden');
+  hideForecastLoading();
+}
+
+
+/* ----------------------------------------------------------
+   clearForecast()
+   ----------------------------------------------------------
+   Hides and clears the forecast section. Called during new searches.
+   ---------------------------------------------------------- */
+function clearForecast() {
+  DOM.forecastSection.classList.add('hidden');
+  DOM.forecastError.classList.add('hidden');
+  DOM.forecastGrid.innerHTML = '';
+}
+
+
+/* ----------------------------------------------------------
+   updateForecast(processedDays, unit)
+   ----------------------------------------------------------
+   Renders the 5 processed forecast days inside the forecast grid.
+   ---------------------------------------------------------- */
+function updateForecast(processedDays, unit = 'metric') {
+  if (!processedDays || processedDays.length === 0) {
+    showForecastError();
+    return;
+  }
+
+  // Hide errors and show forecast grid
+  DOM.forecastError.classList.add('hidden');
+  DOM.forecastGrid.classList.remove('hidden');
+
+  // Render cards
+  DOM.forecastGrid.innerHTML = processedDays
+    .map((day) => {
+      const maxTemp = convertTemperature(day.tempMax, unit);
+      const minTemp = convertTemperature(day.tempMin, unit);
+      const iconUrl = `https://openweathermap.org/img/wn/${day.icon}@2x.png`;
+      const descCapitalized = capitalizeWords(day.description);
+
+      return `
+        <article class="forecast__card" aria-label="Forecast for ${day.dayName}">
+          <h3 class="forecast__day">${day.dayName}</h3>
+          <div class="forecast__icon">
+            <img
+              src="${iconUrl}"
+              alt="${day.description}"
+              width="48"
+              height="48"
+              loading="lazy"
+            />
+          </div>
+          <p class="forecast__desc" title="${descCapitalized}">${descCapitalized}</p>
+          <div class="forecast__temps">
+            <span class="forecast__temp-max" data-celsius="${day.tempMax}" aria-label="Maximum temperature">${Math.round(maxTemp)}°</span>
+            <span class="forecast__temp-min" data-celsius="${day.tempMin}" aria-label="Minimum temperature">${Math.round(minTemp)}°</span>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+
+/* ----------------------------------------------------------
+   updateForecastValues(unit)
+   ----------------------------------------------------------
+   Updates only the temperature text nodes within already rendered
+   forecast cards when switching units, preventing DOM rebuilding.
+   ---------------------------------------------------------- */
+function updateForecastValues(unit) {
+  const maxSpans = DOM.forecastGrid.querySelectorAll('.forecast__temp-max');
+  const minSpans = DOM.forecastGrid.querySelectorAll('.forecast__temp-min');
+
+  maxSpans.forEach((span) => {
+    const c = parseFloat(span.dataset.celsius);
+    if (!isNaN(c)) {
+      const temp = convertTemperature(c, unit);
+      span.textContent = `${Math.round(temp)}°`;
+    }
+  });
+
+  minSpans.forEach((span) => {
+    const c = parseFloat(span.dataset.celsius);
+    if (!isNaN(c)) {
+      const temp = convertTemperature(c, unit);
+      span.textContent = `${Math.round(temp)}°`;
+    }
+  });
 }

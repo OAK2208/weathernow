@@ -86,7 +86,12 @@ body {
 }
 
 .weather-card,
-.search__wrapper {
+.search__wrapper,
+.location-btn,
+.history__item,
+.unit-toggle,
+.forecast__card,
+.forecast__skeleton {
   transition: background 0.6s ease,
               border-color 0.6s ease,
               box-shadow 0.6s ease,
@@ -106,7 +111,15 @@ body {
 .detail__value,
 .detail__label,
 .detail__icon,
-.app__footer-text {
+.app__footer-text,
+.history__title,
+.history__clear-btn,
+.unit-toggle__btn,
+.forecast__title,
+.forecast__day,
+.forecast__desc,
+.forecast__temp-max,
+.forecast__temp-min {
   transition: color 0.6s ease;
 }
 

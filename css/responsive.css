@@ -91,6 +91,24 @@
     width: 16px;
     height: 16px;
   }
+
+  /* Location Button: compact padding and size on small screens */
+  .location-btn {
+    padding: var(--space-8) var(--space-12);
+    font-size: var(--fs-sm);
+  }
+
+  /* History Items: compact spacing on small screens */
+  .history__item {
+    padding: 4px 10px;
+    font-size: var(--fs-xs);
+  }
+
+  /* Unit Toggle Buttons: compact spacing on small screens */
+  .unit-toggle__btn {
+    padding: 4px 10px;
+    font-size: var(--fs-xs);
+  }
 }
 
 
@@ -226,5 +244,46 @@
 
   .detail {
     padding: var(--space-16);
+  }
+}
+
+
+/* ----------------------------------------------------------
+   8. 5-Day Forecast Responsive Layouts (Phase 9)
+   ---------------------------------------------------------- */
+
+/* Tablet: 3 columns (2-3 cards per row) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .forecast__grid,
+  .forecast__loader {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile: Horizontal scrolling scroller cards */
+@media (max-width: 480px) {
+  .forecast__grid,
+  .forecast__loader {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: var(--space-8);
+    padding-bottom: var(--space-8);
+    width: 100%;
+    -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .forecast__grid::-webkit-scrollbar,
+  .forecast__loader::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+  }
+
+  .forecast__card,
+  .forecast__skeleton {
+    flex: 0 0 100px;
+    scroll-snap-align: start;
+    padding: var(--space-12) var(--space-4);
   }
 }

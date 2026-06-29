@@ -225,6 +225,195 @@ hr {
 
 
 /* ----------------------------------------------------------
+   6b. Location Button
+   ---------------------------------------------------------- */
+.location-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  color: var(--clr-primary);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              color 0.6s ease,
+              box-shadow 0.6s ease,
+              transform 0.15s ease;
+}
+
+.location-btn:hover {
+  background: var(--clr-detail-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.location-btn:active {
+  transform: scale(0.98);
+}
+
+/* Disabled state */
+.location-btn--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.location-btn__icon {
+  flex-shrink: 0;
+}
+
+
+/* ----------------------------------------------------------
+   6c. Recent Searches History
+   ---------------------------------------------------------- */
+.history {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-4);
+}
+
+.history__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.history__title {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.history__clear-btn {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--clr-primary);
+  cursor: pointer;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius);
+  transition: opacity 0.2s ease, color 0.6s ease;
+}
+
+.history__clear-btn:hover {
+  opacity: 0.8;
+}
+
+.history__clear-btn--disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.history__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+}
+
+.history__item {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text);
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              color 0.6s ease,
+              box-shadow 0.6s ease,
+              transform 0.15s ease;
+}
+
+.history__item:hover {
+  background: var(--clr-detail-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.history__item:active {
+  transform: scale(0.96);
+}
+
+.history__item:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 1px;
+}
+
+.history__item--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.history__empty {
+  font-size: var(--fs-sm);
+  color: var(--clr-icon);
+  font-style: italic;
+}
+
+
+/* ----------------------------------------------------------
+   6d. Temperature Unit Toggle
+   ---------------------------------------------------------- */
+.unit-toggle {
+  display: flex;
+  align-self: flex-end;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  padding: 2px;
+  box-shadow: var(--shadow-card);
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              box-shadow 0.6s ease;
+}
+
+.unit-toggle__btn {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  transition: background 0.2s ease,
+              color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.unit-toggle__btn:hover {
+  color: var(--clr-text);
+}
+
+.unit-toggle__btn--active {
+  background: var(--clr-primary);
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.15);
+}
+
+.unit-toggle__btn:focus-visible {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 1px;
+}
+
+
+/* ----------------------------------------------------------
    7. Weather Card
    ---------------------------------------------------------- */
 .weather-card {
@@ -799,3 +988,157 @@ hr {
   --shadow-card:        0 4px 20px rgba(0, 0, 0, 0.3);
   --shadow-card-hover:  0 8px 30px rgba(0, 0, 0, 0.4);
 }
+
+
+/* ==========================================================
+   24. 5-DAY WEATHER FORECAST STYLES (Phase 9)
+   ========================================================== */
+
+.forecast {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+
+.forecast__title {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text);
+  margin-left: var(--space-4);
+  transition: color 0.6s ease;
+}
+
+/* Responsive Forecast Grid */
+.forecast__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-12);
+  width: 100%;
+}
+
+/* Forecast Card element */
+.forecast__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--clr-card);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-16) var(--space-8);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  gap: var(--space-4);
+  transition: background 0.6s ease,
+              border-color 0.6s ease,
+              box-shadow 0.6s ease,
+              color 0.6s ease,
+              transform 0.2s ease;
+}
+
+.forecast__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.forecast__day {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--clr-text-secondary);
+  transition: color 0.6s ease;
+}
+
+.forecast__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+}
+
+.forecast__icon img {
+  width: 48px;
+  height: 48px;
+}
+
+.forecast__desc {
+  font-size: var(--fs-xs);
+  color: var(--clr-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  padding: 0 var(--space-4);
+  text-transform: capitalize;
+  transition: color 0.6s ease;
+}
+
+.forecast__temps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+}
+
+.forecast__temp-max {
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+  transition: color 0.6s ease;
+}
+
+.forecast__temp-min {
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-secondary);
+  transition: color 0.6s ease;
+}
+
+/* Skeleton loader container */
+.forecast__loader {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-12);
+  width: 100%;
+}
+
+/* Shimmer placeholder card */
+.forecast__skeleton {
+  height: 140px;
+  background: linear-gradient(
+    90deg,
+    var(--clr-detail-bg) 25%,
+    var(--clr-detail-hover) 50%,
+    var(--clr-detail-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-load 1.5s infinite linear;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--clr-border);
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+@keyframes shimmer-load {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Error message component */
+.forecast__error {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  padding: var(--space-12) var(--space-16);
+  text-align: center;
+  width: 100%;
+}
+
