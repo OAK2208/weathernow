@@ -320,114 +320,149 @@ function getAQIDescription(aqi) {
 
 
 /* ----------------------------------------------------------
-   Phase 11: Smart Weather Alerts Generator
+   Phase 11: Today's Recommendations Generator
    ---------------------------------------------------------- */
 
 /**
- * Processes weather, forecast, and AQI data to generate up to 3 smart weather alerts.
+ * Processes weather, forecast, and AQI data to generate up to 4 personalized recommendations.
  * @param {Object} weatherData — Current weather API response
  * @param {Object} forecastData — Forecast API response (raw list)
  * @param {Object} aqiData — AQI API response
- * @returns {Object[]} Array of alert objects
+ * @returns {Object[]} Array of recommendation card objects
  */
 function generateAlerts(weatherData, forecastData, aqiData) {
-  const alerts = [];
+  const recommendations = [];
 
-  // 1 & 2. POP / Rain alerts (using list from forecastData if available)
+  // Check variables
+  const temp = weatherData && weatherData.main ? weatherData.main.temp : null;
+  const windSpeed = weatherData && weatherData.wind ? weatherData.wind.speed : null;
+  const aqi = aqiData && aqiData.list && aqiData.list[0] && aqiData.list[0].main ? aqiData.list[0].main.aqi : null;
+  const visibility = weatherData && weatherData.visibility !== undefined ? weatherData.visibility : null;
+  const mainDesc = weatherData && weatherData.weather && weatherData.weather[0] ? weatherData.weather[0].main : '';
+  const iconCode = weatherData && weatherData.weather && weatherData.weather[0] ? weatherData.weather[0].icon : '';
+  const isDaytime = iconCode.endsWith('d');
+
+  // Forecast POP
   const todayItems = forecastData && forecastData.list ? forecastData.list.slice(0, 8) : [];
   const maxPop = todayItems.length > 0 ? Math.max(...todayItems.map(item => item.pop !== undefined ? item.pop : 0)) : 0;
-  const popPercent = Math.round(maxPop * 100);
 
-  if (maxPop >= 0.7) {
-    alerts.push({
-      type: 'heavy-rain',
-      icon: '🌧',
-      title: 'Heavy Rain Warning',
-      desc: 'Heavy rain expected. Avoid unnecessary travel if possible.',
-      accent: 'deep-blue'
-    });
-  } else if (maxPop >= 0.4) {
-    alerts.push({
-      type: 'rain',
-      icon: '☔',
-      title: 'Smart Weather Alert',
-      desc: `Carry an umbrella today. Rain probability is ${popPercent}%.`,
-      accent: 'blue'
-    });
-  }
-
-  // 3. Thunderstorm
-  const isThunderstorm = weatherData && weatherData.weather && weatherData.weather[0] && weatherData.weather[0].main === 'Thunderstorm';
-  if (isThunderstorm) {
-    alerts.push({
-      type: 'thunderstorm',
+  // 1. Thunderstorm (Priority 1)
+  if (mainDesc === 'Thunderstorm') {
+    recommendations.push({
+      priority: 1,
       icon: '⚡',
-      title: 'Thunderstorm Warning',
-      desc: 'Thunderstorm expected. Stay indoors during lightning.',
+      title: 'Thunderstorm',
+      desc: 'Thunderstorms are expected. Stay indoors whenever possible.',
       accent: 'purple'
     });
   }
 
-  // 4. Cold Weather (raw temp <= 15°C)
-  const temp = weatherData && weatherData.main ? weatherData.main.temp : null;
-  if (temp !== null && temp <= 15) {
-    alerts.push({
-      type: 'cold',
-      icon: '🧥',
-      title: 'Cold Weather Alert',
-      desc: 'It is cold outside. Wear a jacket.',
+  // 2. Carry an Umbrella (Priority 2)
+  const isRainy = mainDesc === 'Rain' || mainDesc === 'Drizzle' || maxPop >= 0.3;
+  if (isRainy) {
+    recommendations.push({
+      priority: 2,
+      icon: '☔',
+      title: 'Carry an Umbrella',
+      desc: 'Rain is expected today. Carry an umbrella before heading outside.',
       accent: 'blue'
     });
   }
 
-  // 5. Hot Weather (raw temp >= 35°C)
-  if (temp !== null && temp >= 35) {
-    alerts.push({
-      type: 'hot',
-      icon: '🥤',
-      title: 'Hot Weather Warning',
-      desc: 'Stay hydrated. Avoid long exposure to sunlight.',
-      accent: 'orange'
-    });
-  }
-
-  // 6. Strong Wind (wind speed >= 10 m/s)
-  const windSpeed = weatherData && weatherData.wind ? weatherData.wind.speed : null;
-  if (windSpeed !== null && windSpeed >= 10) {
-    alerts.push({
-      type: 'wind',
-      icon: '🌬',
-      title: 'Strong Wind Alert',
-      desc: 'Strong winds expected. Secure loose outdoor items.',
-      accent: 'gray'
-    });
-  }
-
-  // 7. Air Pollution (AQI >= 4)
-  const aqi = aqiData && aqiData.list && aqiData.list[0] && aqiData.list[0].main ? aqiData.list[0].main.aqi : null;
+  // 3. Wear a Mask (Priority 3)
   if (aqi !== null && aqi >= 4) {
-    alerts.push({
-      type: 'aqi',
+    recommendations.push({
+      priority: 3,
       icon: '😷',
-      title: 'Air Pollution Warning',
-      desc: 'Air quality is poor. Limit outdoor activities.',
+      title: 'Wear a Mask',
+      desc: 'Air quality is poor today. Consider wearing a mask outdoors.',
       accent: 'red'
     });
   }
 
-  // 8. Excellent Weather (Fallback if none triggered)
-  if (alerts.length === 0) {
-    alerts.push({
-      type: 'excellent',
+  // 4. Strong Wind (Priority 4)
+  if (windSpeed !== null && windSpeed >= 10) {
+    recommendations.push({
+      priority: 4,
+      icon: '🌬',
+      title: 'Strong Wind',
+      desc: 'Expect strong winds today. Be careful while travelling.',
+      accent: 'gray'
+    });
+  }
+
+  // 5. Stay Hydrated (Priority 5)
+  if (temp !== null && temp >= 32) {
+    recommendations.push({
+      priority: 5,
+      icon: '🥤',
+      title: 'Stay Hydrated',
+      desc: 'Drink plenty of water throughout the day.',
+      accent: 'orange'
+    });
+  }
+
+  // 6. Carry a Jacket (Priority 6)
+  if (temp !== null && temp <= 15) {
+    recommendations.push({
+      priority: 6,
+      icon: '🧥',
+      title: 'Carry a Jacket',
+      desc: 'It may feel chilly outside. Carry a jacket.',
+      accent: 'blue'
+    });
+  }
+
+  // 7. Low Visibility (Priority 7)
+  if (visibility !== null && visibility < 3000) {
+    recommendations.push({
+      priority: 7,
+      icon: '🌫',
+      title: 'Low Visibility',
+      desc: 'Drive carefully. Visibility is reduced.',
+      accent: 'gray'
+    });
+  }
+
+  // 8. Wear a Cap (Priority 8)
+  if (temp !== null && temp >= 30 && mainDesc === 'Clear') {
+    recommendations.push({
+      priority: 8,
+      icon: '🧢',
+      title: 'Wear a Cap',
+      desc: 'The sun will be strong today. Wearing a cap will help protect you.',
+      accent: 'orange'
+    });
+  }
+
+  // 9. Apply Sunscreen (Priority 9)
+  const isClearOrFewClouds = iconCode.startsWith('01') || iconCode.startsWith('02');
+  if (temp !== null && temp >= 28 && isDaytime && isClearOrFewClouds) {
+    recommendations.push({
+      priority: 9,
+      icon: '🧴',
+      title: 'Apply Sunscreen',
+      desc: 'UV exposure may be high. Apply sunscreen before going outdoors.',
+      accent: 'orange'
+    });
+  }
+
+  // 10. Fallback: Enjoy the Weather (Priority 10)
+  if (recommendations.length === 0) {
+    recommendations.push({
+      priority: 10,
       icon: '🌤',
-      title: 'Smart Weather Alert',
-      desc: 'Great weather today! Perfect day for outdoor activities.',
+      title: 'Enjoy the Weather',
+      desc: 'The weather looks pleasant today. Great day for outdoor activities.',
       accent: 'green'
     });
   }
 
-  // Limit to maximum 3 alerts
-  return alerts.slice(0, 3);
+  // Sort by priority (ascending order)
+  recommendations.sort((a, b) => a.priority - b.priority);
+
+  // Return maximum of 4 recommendation cards
+  return recommendations.slice(0, 4);
 }
 
 
