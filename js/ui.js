@@ -63,6 +63,9 @@ const DOM = {
   aqiNo2:         document.getElementById('aqiNo2'),
   aqiSo2:         document.getElementById('aqiSo2'),
   aqiO3:          document.getElementById('aqiO3'),
+  alertsSection:  document.getElementById('alertsSection'),
+  alertsLoader:   document.getElementById('alertsLoader'),
+  alertsContent:  document.getElementById('alertsContent'),
 };
 
 
@@ -281,6 +284,9 @@ function clearWeather() {
 
   // Clear AQI
   clearAqi();
+
+  // Clear alerts
+  clearAlerts();
 }
 
 
@@ -783,4 +789,88 @@ function updateAqi(aqiData) {
     if (DOM.aqiO3 && components.o3 !== undefined) DOM.aqiO3.textContent = components.o3.toFixed(1);
   }
 }
+
+
+/* ==========================================================
+   27. SMART WEATHER ALERTS UI LIFECYCLE
+   ========================================================== */
+
+/**
+ * Shows the alerts loader skeleton.
+ */
+function showAlertsLoading() {
+  if (DOM.alertsSection) DOM.alertsSection.classList.remove('hidden');
+  if (DOM.alertsLoader) {
+    DOM.alertsLoader.classList.remove('hidden');
+    DOM.alertsLoader.setAttribute('aria-hidden', 'false');
+  }
+  if (DOM.alertsContent) DOM.alertsContent.classList.add('hidden');
+}
+
+/**
+ * Hides the alerts loader skeleton.
+ */
+function hideAlertsLoading() {
+  if (DOM.alertsLoader) {
+    DOM.alertsLoader.classList.add('hidden');
+    DOM.alertsLoader.setAttribute('aria-hidden', 'true');
+  }
+}
+
+/**
+ * Clears and hides the alerts section.
+ */
+function clearAlerts() {
+  if (DOM.alertsSection) DOM.alertsSection.classList.add('hidden');
+  if (DOM.alertsContent) {
+    DOM.alertsContent.innerHTML = '';
+    DOM.alertsContent.classList.add('hidden');
+  }
+}
+
+/**
+ * Updates the Smart Weather Alerts section using generated alerts.
+ * @param {Object} weatherData — Current weather API response
+ * @param {Object} forecastData — Forecast API response
+ * @param {Object} aqiData — AQI API response
+ */
+function updateAlerts(weatherData, forecastData, aqiData) {
+  if (!weatherData) {
+    clearAlerts();
+    return;
+  }
+
+  // Generate the active alerts array (max 3 items)
+  const activeAlerts = generateAlerts(weatherData, forecastData, aqiData);
+
+  if (!activeAlerts || activeAlerts.length === 0) {
+    clearAlerts();
+    return;
+  }
+
+  // Build HTML representation
+  const alertsHtml = activeAlerts
+    .map(
+      (alert) => `
+      <div class="alert-item alert-item--${alert.accent}" role="status">
+        <span class="alert-item__icon" aria-hidden="true">${alert.icon}</span>
+        <div class="alert-item__text">
+          <h3 class="alert-item__title">${alert.title}</h3>
+          <p class="alert-item__desc">${alert.desc}</p>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  if (DOM.alertsContent) {
+    DOM.alertsContent.innerHTML = alertsHtml;
+    DOM.alertsContent.classList.remove('hidden');
+  }
+
+  if (DOM.alertsSection) {
+    DOM.alertsSection.classList.remove('hidden');
+  }
+}
+
 

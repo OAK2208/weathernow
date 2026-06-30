@@ -153,6 +153,7 @@ async function handleLocationSearch() {
   showLoading();
   showForecastLoading();
   showAqiLoading();
+  showAlertsLoading();
 
   try {
     // 5. Get coordinates — use cache if available
@@ -213,6 +214,9 @@ async function handleLocationSearch() {
       currentAqiData = null;
       showAqiError();
     }
+
+    // 8.8. Render Smart Weather Alerts
+    updateAlerts(weatherData, forecastData, aqiData);
   } catch (error) {
     // 9. Display the user-friendly error message
     showError(error.message);
@@ -224,6 +228,7 @@ async function handleLocationSearch() {
     hideLoading();
     hideForecastLoading();
     hideAqiLoading();
+    hideAlertsLoading();
     isSearching = false;
   }
 }
@@ -274,6 +279,7 @@ async function handleSearch() {
   showLoading();
   showForecastLoading();
   showAqiLoading();
+  showAlertsLoading();
 
   try {
     // 6. Fetch weather data and forecast in parallel
@@ -323,6 +329,9 @@ async function handleSearch() {
       currentAqiData = null;
       showAqiError();
     }
+
+    // 8.8. Render Smart Weather Alerts
+    updateAlerts(weatherData, forecastData, currentAqiData);
   } catch (error) {
     // 9. Display the user-friendly error message.
     //    All errors from api.js are already formatted for the user,
@@ -336,6 +345,7 @@ async function handleSearch() {
     hideLoading();
     hideForecastLoading();
     hideAqiLoading();
+    hideAlertsLoading();
     isSearching = false;
   }
 }

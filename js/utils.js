@@ -318,3 +318,116 @@ function getAQIDescription(aqi) {
   };
 }
 
+
+/* ----------------------------------------------------------
+   Phase 11: Smart Weather Alerts Generator
+   ---------------------------------------------------------- */
+
+/**
+ * Processes weather, forecast, and AQI data to generate up to 3 smart weather alerts.
+ * @param {Object} weatherData — Current weather API response
+ * @param {Object} forecastData — Forecast API response (raw list)
+ * @param {Object} aqiData — AQI API response
+ * @returns {Object[]} Array of alert objects
+ */
+function generateAlerts(weatherData, forecastData, aqiData) {
+  const alerts = [];
+
+  // 1 & 2. POP / Rain alerts (using list from forecastData if available)
+  const todayItems = forecastData && forecastData.list ? forecastData.list.slice(0, 8) : [];
+  const maxPop = todayItems.length > 0 ? Math.max(...todayItems.map(item => item.pop !== undefined ? item.pop : 0)) : 0;
+  const popPercent = Math.round(maxPop * 100);
+
+  if (maxPop >= 0.7) {
+    alerts.push({
+      type: 'heavy-rain',
+      icon: '🌧',
+      title: 'Heavy Rain Warning',
+      desc: 'Heavy rain expected. Avoid unnecessary travel if possible.',
+      accent: 'deep-blue'
+    });
+  } else if (maxPop >= 0.4) {
+    alerts.push({
+      type: 'rain',
+      icon: '☔',
+      title: 'Smart Weather Alert',
+      desc: `Carry an umbrella today. Rain probability is ${popPercent}%.`,
+      accent: 'blue'
+    });
+  }
+
+  // 3. Thunderstorm
+  const isThunderstorm = weatherData && weatherData.weather && weatherData.weather[0] && weatherData.weather[0].main === 'Thunderstorm';
+  if (isThunderstorm) {
+    alerts.push({
+      type: 'thunderstorm',
+      icon: '⚡',
+      title: 'Thunderstorm Warning',
+      desc: 'Thunderstorm expected. Stay indoors during lightning.',
+      accent: 'purple'
+    });
+  }
+
+  // 4. Cold Weather (raw temp <= 15°C)
+  const temp = weatherData && weatherData.main ? weatherData.main.temp : null;
+  if (temp !== null && temp <= 15) {
+    alerts.push({
+      type: 'cold',
+      icon: '🧥',
+      title: 'Cold Weather Alert',
+      desc: 'It is cold outside. Wear a jacket.',
+      accent: 'blue'
+    });
+  }
+
+  // 5. Hot Weather (raw temp >= 35°C)
+  if (temp !== null && temp >= 35) {
+    alerts.push({
+      type: 'hot',
+      icon: '🥤',
+      title: 'Hot Weather Warning',
+      desc: 'Stay hydrated. Avoid long exposure to sunlight.',
+      accent: 'orange'
+    });
+  }
+
+  // 6. Strong Wind (wind speed >= 10 m/s)
+  const windSpeed = weatherData && weatherData.wind ? weatherData.wind.speed : null;
+  if (windSpeed !== null && windSpeed >= 10) {
+    alerts.push({
+      type: 'wind',
+      icon: '🌬',
+      title: 'Strong Wind Alert',
+      desc: 'Strong winds expected. Secure loose outdoor items.',
+      accent: 'gray'
+    });
+  }
+
+  // 7. Air Pollution (AQI >= 4)
+  const aqi = aqiData && aqiData.list && aqiData.list[0] && aqiData.list[0].main ? aqiData.list[0].main.aqi : null;
+  if (aqi !== null && aqi >= 4) {
+    alerts.push({
+      type: 'aqi',
+      icon: '😷',
+      title: 'Air Pollution Warning',
+      desc: 'Air quality is poor. Limit outdoor activities.',
+      accent: 'red'
+    });
+  }
+
+  // 8. Excellent Weather (Fallback if none triggered)
+  if (alerts.length === 0) {
+    alerts.push({
+      type: 'excellent',
+      icon: '🌤',
+      title: 'Smart Weather Alert',
+      desc: 'Great weather today! Perfect day for outdoor activities.',
+      accent: 'green'
+    });
+  }
+
+  // Limit to maximum 3 alerts
+  return alerts.slice(0, 3);
+}
+
+

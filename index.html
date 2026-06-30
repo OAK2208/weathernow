@@ -233,6 +233,18 @@
     </section>
     <!-- /.weather-card -->
 
+    <!-- ========== Smart Weather Alerts Section ========== -->
+    <section class="alerts hidden" id="alertsSection" aria-label="Smart Weather Alerts">
+      <div class="alerts__container" id="alertsContainer">
+        <!-- Skeleton Loader -->
+        <div class="alerts__loader hidden" id="alertsLoader" aria-hidden="true">
+          <div class="alerts__skeleton"></div>
+        </div>
+        <!-- Alerts content will be rendered dynamically -->
+        <div class="alerts__content" id="alertsContent"></div>
+      </div>
+    </section>
+
     <!-- ========== Air Quality Section ========== -->
     <section class="aqi hidden" id="aqiSection" aria-label="Air Quality Index Information">
       <div class="aqi__card" id="aqiBadge" data-aqi="1">

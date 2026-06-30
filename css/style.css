@@ -1578,3 +1578,136 @@ hr {
 }
 
 
+/* ==========================================================
+   27. SMART WEATHER ALERTS
+   ========================================================== */
+.alerts {
+  width: 100%;
+  margin-bottom: var(--space-24);
+  animation: slide-up 0.4s ease-out;
+}
+
+.alerts__container {
+  width: 100%;
+}
+
+.alerts__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.alert-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-20);
+  background: var(--clr-glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--clr-glass-border);
+  border-radius: 24px;
+  padding: var(--space-20) var(--space-28);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.22s ease,
+              box-shadow 0.22s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.alert-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.alert-item__icon {
+  font-size: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.alert-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex-grow: 1;
+}
+
+.alert-item__title {
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-color);
+  margin: 0;
+}
+
+.alert-item__desc {
+  font-size: var(--fs-sm);
+  color: var(--clr-text);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Accent Color Variations */
+.alert-item--blue {
+  border-left: 5px solid #3B82F6;
+  --accent-color: #3B82F6;
+}
+.alert-item--deep-blue {
+  border-left: 5px solid #1D4ED8;
+  --accent-color: #1D4ED8;
+}
+.alert-item--purple {
+  border-left: 5px solid #8B5CF6;
+  --accent-color: #8B5CF6;
+}
+.alert-item--orange {
+  border-left: 5px solid #F97316;
+  --accent-color: #F97316;
+}
+.alert-item--gray {
+  border-left: 5px solid #6B7280;
+  --accent-color: #6B7280;
+}
+.alert-item--red {
+  border-left: 5px solid #EF4444;
+  --accent-color: #EF4444;
+}
+.alert-item--green {
+  border-left: 5px solid #10B981;
+  --accent-color: #10B981;
+}
+
+/* Skeleton Loading State for Alerts */
+.alerts__skeleton {
+  height: 88px;
+  background: linear-gradient(
+    90deg,
+    var(--clr-detail-bg) 25%,
+    var(--clr-detail-hover) 50%,
+    var(--clr-detail-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-load 1.5s infinite linear;
+  border-radius: 24px;
+  border: 1px solid var(--clr-glass-border);
+  width: 100%;
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .alerts,
+  .alert-item,
+  .alerts__skeleton {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+
